@@ -93,6 +93,21 @@ describe("Netlify build ignore rule", () => {
     assert.equal(statusForChange({ "README.md": "docs\n", "server.js": "runtime\n" }), 1);
   });
 
+  it("builds when runtime paths have non-ASCII names", () => {
+    assert.equal(statusForChange({ "public/images/ä.jpg": "img\n" }), 1);
+    assert.equal(statusForChange({ "data/ä.json": "{}\n" }), 1);
+  });
+
+  it("builds when a runtime file is renamed away", () => {
+    const dir = makeRepo({ "server.js": "base\n" });
+    const base = git(dir, "rev-parse", "HEAD");
+    fs.mkdirSync(path.join(dir, "docs"), { recursive: true });
+    git(dir, "mv", "server.js", "docs/server.js");
+    git(dir, "commit", "-q", "-m", "rename");
+    const head = git(dir, "rev-parse", "HEAD");
+    assert.equal(runIgnore(dir, { CACHED_COMMIT_REF: base, COMMIT_REF: head }), 1);
+  });
+
   it("builds when refs are missing or invalid", () => {
     const dir = makeRepo({ "README.md": "base\n" });
     const head = commitChange(dir, { "docs/note.md": "docs\n" });

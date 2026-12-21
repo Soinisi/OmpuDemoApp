@@ -196,6 +196,22 @@ describe("Language support", () => {
     assert.match(art.text, /Work exhibited inside the room\. Rotating monthly\./);
   });
 
+  it("rejects open redirect targets in next", async () => {
+    for (const target of ["/\\evil.com", "/\t/evil.com", "/\n/evil.com", "//evil.com", "https://evil.com"]) {
+      const res = await fetch("/lang/fi?next=" + encodeURIComponent(target), { redirect: "manual" });
+      assert.equal(res.status, 302);
+      assert.equal(res.headers.get("location"), "/", JSON.stringify(target));
+    }
+    const ok = await fetch("/lang/fi?next=" + encodeURIComponent("/drinks?tab=1"), { redirect: "manual" });
+    assert.equal(ok.headers.get("location"), "/drinks?tab=1");
+  });
+
+  it("opts language switcher links out of htmx boosting", async () => {
+    const { text } = await fetch("/", { headers: fi });
+    assert.match(text, /<a [^>]*href="\/lang\/en\?[^"]*"[^>]*hx-boost="false"/);
+    assert.match(text, /<a [^>]*href="\/lang\/fi\?[^"]*"[^>]*hx-boost="false"/);
+  });
+
   it("falls back to English for unknown language cookie", async () => {
     const { status, text } = await fetch("/", { headers: { cookie: "ompu_lang=sv" } });
     assert.equal(status, 200);

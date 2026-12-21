@@ -17,11 +17,11 @@ function isRuntimeFile(file) {
 function shouldSkipBuild(baseRef, headRef) {
   if (!baseRef || !headRef) return false;
   try {
-    const output = execFileSync("git", ["diff", "--name-only", baseRef, headRef], {
+    const output = execFileSync("git", ["diff", "--no-renames", "-z", "--name-only", baseRef, headRef], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     });
-    const files = output.split("\n").map((f) => f.trim()).filter(Boolean);
+    const files = output.split("\0").filter(Boolean);
     return files.length > 0 && files.every((f) => !isRuntimeFile(f));
   } catch {
     return false;

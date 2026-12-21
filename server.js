@@ -469,9 +469,9 @@ function langSwitcher(lang, next) {
   const nextParam = encodeURIComponent(next || "/");
   const link = (code) => `/lang/${code}?next=${nextParam}`;
   return `<div class="lang-switch" role="group" aria-label="${translate(lang, "nav.language")}">
-      <a href="${link("en")}" class="lang-link${lang === "en" ? " active" : ""}" title="${translate(lang, "lang.en")}"${lang === "en" ? ' aria-current="true"' : ""}>EN</a>
+      <a href="${link("en")}" hx-boost="false" class="lang-link${lang === "en" ? " active" : ""}" title="${translate(lang, "lang.en")}"${lang === "en" ? ' aria-current="true"' : ""}>EN</a>
       <span class="lang-sep" aria-hidden="true">/</span>
-      <a href="${link("fi")}" class="lang-link${lang === "fi" ? " active" : ""}" title="${translate(lang, "lang.fi")}"${lang === "fi" ? ' aria-current="true"' : ""}>FI</a>
+      <a href="${link("fi")}" hx-boost="false" class="lang-link${lang === "fi" ? " active" : ""}" title="${translate(lang, "lang.fi")}"${lang === "fi" ? ' aria-current="true"' : ""}>FI</a>
     </div>`;
 }
 
@@ -537,7 +537,13 @@ app.get("/lang/:lang", (req, res) => {
     secure: IS_NETLIFY,
     maxAge: 1000 * 60 * 60 * 24 * 365,
   });
-  const next = typeof req.query.next === "string" && req.query.next.startsWith("/") && !req.query.next.startsWith("//") ? req.query.next : "/";
+  let next = "/";
+  if (typeof req.query.next === "string" && req.query.next.startsWith("/")) {
+    try {
+      const target = new URL(req.query.next, "http://localhost");
+      if (target.origin === "http://localhost") next = target.pathname + target.search + target.hash;
+    } catch {}
+  }
   res.redirect(next);
 });
 
