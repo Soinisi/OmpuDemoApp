@@ -450,7 +450,13 @@ function getCookie(req, name) {
   const cookie = req.headers.cookie || "";
   const parts = cookie.split(";").map((part) => part.trim());
   const found = parts.find((part) => part.startsWith(name + "="));
-  return found ? decodeURIComponent(found.slice(name.length + 1)) : "";
+  if (!found) return "";
+  const raw = found.slice(name.length + 1);
+  try {
+    return decodeURIComponent(raw);
+  } catch (e) {
+    return raw;
+  }
 }
 
 function sign(value) {

@@ -204,6 +204,14 @@ describe("Language support", () => {
     assert.doesNotMatch(text, /Tila/);
   });
 
+  it("handles malformed language cookies without errors", async () => {
+    for (const path of ["/", "/drinks", "/djs", "/art"]) {
+      const { status, text } = await fetch(path, { headers: { cookie: "ompu_lang=%E0%A4%A" } });
+      assert.equal(status, 200);
+      assert.match(text, /<html lang="en">/);
+    }
+  });
+
   it("localizes htmx drink fragments via cookie", async () => {
     const en = await fetch("/drinks?tab=0");
     assert.equal(en.status, 200);
