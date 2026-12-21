@@ -36,7 +36,7 @@ ADMIN_PASSWORD=yourpass node server.js
 
 ## Conventions
 - **Mobile-first:** mobile display and correctness are top priorities, not just first-view order — treat a portrait phone viewport as the primary layout and verify it renders correctly (layout, no horizontal overflow, touch-friendly controls, responsive sizing) before adapting for larger screens
-- htmx `hx-boost="true"` on `<body>` — all internal links swap content, no full reloads
+- htmx `hx-boost="true"` on `<body>` — all internal links swap content, no full reloads (language switcher links use `hx-boost="false"` so `<html lang>` updates)
 - Routes return HTML fragments as template literals directly in `server.js`
 - Admin forms submit via htmx for inline updates; each form targets its own row/card
 - Admin edit forms use surgical row-level swaps (`hx-target="#id-N" hx-swap="outerHTML"`), not full-list `innerHTML`
@@ -44,7 +44,7 @@ ADMIN_PASSWORD=yourpass node server.js
 - `public/` is static; `style.css` and `app.js` live there
 - Images blend via CSS: grayscale, low opacity/brightness, organic border-radius — no hard edges
 - **Price handling:** stored as float internally; input `type="text"` accepts `8.5` or `8,5` via `parsePrice()`; display via `formatPrice()` — comma separator, 2 decimal places (`€8,50`), whole numbers no trailing zeros (`€8`)
-- **Date handling (DJs):** stored as `yyyy-mm-dd`; admin input `dd/mm/yyyy` text field via `parseEUDate()`/`formatEUDate()`; public display via `toLocaleDateString("en-GB", ...)`
+- **Date handling (DJs):** stored as `yyyy-mm-dd`; admin input `dd/mm/yyyy` text field via `parseEUDate()`/`formatEUDate()`; public display via `toLocaleDateString(lang === "fi" ? "fi-FI" : "en-GB", ...)`
 - **Admin dropdowns:** `categoryDropdown(selected)` helper generates `<select>` options to avoid duplication
 - **Homepage content:** `site.home_content` is mini-markdown — `## ` headings become `<section>` blocks, a `[label](url)` line becomes a link (rendered by `renderHomeContent()`)
 
@@ -105,7 +105,7 @@ ADMIN_PASSWORD=yourpass node server.js
 - Don't commit `site.json` changes — inline backup/restore in tests that modify it
 
 ## Tests
-- Node built-in test runner: `npm test` — 50 tests across 8 suites
+- Node built-in test runner: `npm test` — 66 tests across 10 suites
 - `findRowId(html, prefix, name)` helper — finds an item's DOM id by scanning for the row id attribute before the name text
 - Inline backup/restore pattern: read file before POST, `fs.writeFileSync` after assertions — prevents test artifacts
 - Top-level `after` hook restores all data files as safety net
