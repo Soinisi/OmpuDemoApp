@@ -35,6 +35,7 @@ ADMIN_PASSWORD=yourpass node server.js
 - Seed data in `data/*.json` is only used on first deploy if blob store is empty; never overwrites production data
 
 ## Conventions
+- **Mobile-first:** mobile display and correctness are top priorities, not just first-view order — treat a portrait phone viewport as the primary layout and verify it renders correctly (layout, no horizontal overflow, touch-friendly controls, responsive sizing) before adapting for larger screens
 - htmx `hx-boost="true"` on `<body>` — all internal links swap content, no full reloads
 - Routes return HTML fragments as template literals directly in `server.js`
 - Admin forms submit via htmx for inline updates; each form targets its own row/card
