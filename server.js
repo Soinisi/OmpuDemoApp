@@ -541,7 +541,9 @@ app.get("/lang/:lang", (req, res) => {
   if (typeof req.query.next === "string" && req.query.next.startsWith("/")) {
     try {
       const target = new URL(req.query.next, "http://localhost");
-      if (target.origin === "http://localhost") next = target.pathname + target.search + target.hash;
+      if (target.origin === "http://localhost" && target.pathname.startsWith("/") && !target.pathname.startsWith("//")) {
+        next = target.pathname + target.search + target.hash;
+      }
     } catch {}
   }
   res.redirect(next);

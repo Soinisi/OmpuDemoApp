@@ -197,7 +197,7 @@ describe("Language support", () => {
   });
 
   it("rejects open redirect targets in next", async () => {
-    for (const target of ["/\\evil.com", "/\t/evil.com", "/\n/evil.com", "//evil.com", "https://evil.com"]) {
+    for (const target of ["/\\evil.com", "/\t/evil.com", "/\n/evil.com", "//evil.com", "https://evil.com", "/.//evil.com", "/..//evil.com", "/%2e//evil.com", "/a/..//evil.com?x=1"]) {
       const res = await fetch("/lang/fi?next=" + encodeURIComponent(target), { redirect: "manual" });
       assert.equal(res.status, 302);
       assert.equal(res.headers.get("location"), "/", JSON.stringify(target));
