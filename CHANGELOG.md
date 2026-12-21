@@ -6,6 +6,10 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ## [Unreleased]
 
+### Added
+- Finnish public-site language option with an EN/FI cookie switcher; admin stays in English and stored content values render as entered. (#23)
+- Netlify build ignore rule skips deploys when only non-runtime files change, while runtime changes still build and deploy. (#23)
+
 ### Fixed
 - Uploaded images no longer served corrupted on Netlify — `serverless-http` now handles image responses as binary. (#20)
 

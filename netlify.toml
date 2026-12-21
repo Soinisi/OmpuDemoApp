@@ -1,6 +1,7 @@
 [build]
   publish = "public"
   functions = "netlify/functions"
+  ignore = "node netlify/ignore-build.js"
 
 [functions]
   included_files = ["data/**", "public/images/**", "server.js"]

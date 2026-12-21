@@ -130,6 +130,164 @@ describe("Public pages", () => {
   });
 });
 
+// --- Language support ---
+
+describe("Language support", () => {
+  const fi = { cookie: "ompu_lang=fi" };
+
+  it("defaults to English", async () => {
+    const { status, text } = await fetch("/");
+    assert.equal(status, 200);
+    assert.match(text, /<html lang="en">/);
+    assert.match(text, /The Room/);
+    assert.match(text, />Drinks</);
+    assert.match(text, />DJs</);
+    assert.match(text, />Art</);
+    assert.match(text, /href="\/lang\/fi\?next=%2F"/);
+  });
+
+  it("serves Finnish pages via language cookie", async () => {
+    const home = await fetch("/", { headers: fi });
+    assert.equal(home.status, 200);
+    assert.match(home.text, /<html lang="fi">/);
+    assert.match(home.text, /<title>Etusivu — ompu<\/title>/);
+    assert.match(home.text, />Juomat</);
+    assert.match(home.text, />Taide</);
+    assert.match(home.text, /Tila/);
+    assert.match(home.text, /Katso koko juomalista/);
+    assert.match(home.text, /Katso kuka soittaa/);
+    assert.match(home.text, /aria-label="Kieli"/);
+    // Values stored in data/site.json render as entered
+    assert.match(home.text, /Drinks\. Music\. After dark\./);
+    assert.match(home.text, /42 Vinyl Lane/);
+  });
+
+  it("switcher sets a long-lived root cookie and preserves the URL", async () => {
+    const res = await fetch("/lang/fi?next=/drinks", { redirect: "manual" });
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get("location"), "/drinks");
+    const setCookie = res.headers.get("set-cookie");
+    assert.match(setCookie, /ompu_lang=fi/);
+    assert.match(setCookie, /Path=\//i);
+    assert.match(setCookie, /Max-Age=31536000/);
+
+    const cookie = setCookie.split(";")[0];
+    const drinks = await fetch("/drinks", { headers: { cookie } });
+    assert.match(drinks.text, /<html lang="fi">/);
+    assert.match(drinks.text, /Olut, siideri ja muut/);
+    assert.match(drinks.text, /Väkevät viinat/);
+    assert.match(drinks.text, /Cocktailit/);
+    assert.match(drinks.text, /Draft IPA/);
+    assert.match(drinks.text, /Crafted\. No shortcuts\./);
+
+    const djs = await fetch("/djs", { headers: { cookie } });
+    assert.match(djs.text, /<html lang="fi">/);
+    assert.match(djs.text, /Ohjelma/);
+    assert.match(djs.text, /Tulossa/);
+    assert.match(djs.text, /Ei tulevia settejä/);
+    assert.match(djs.text, /Menneet setit/);
+    assert.match(djs.text, /The sound of ompu\./);
+
+    const art = await fetch("/art", { headers: { cookie } });
+    assert.match(art.text, /<html lang="fi">/);
+    assert.match(art.text, /Taiteilijat/);
+    assert.match(art.text, /Teokset/);
+    assert.match(art.text, /Elena Vos/);
+    assert.match(art.text, /Work exhibited inside the room\. Rotating monthly\./);
+  });
+
+  it("falls back to English for unknown language cookie", async () => {
+    const { status, text } = await fetch("/", { headers: { cookie: "ompu_lang=sv" } });
+    assert.equal(status, 200);
+    assert.match(text, /<html lang="en">/);
+    assert.match(text, /The Room/);
+    assert.doesNotMatch(text, /Tila/);
+  });
+
+  it("localizes htmx drink fragments via cookie", async () => {
+    const en = await fetch("/drinks?tab=0");
+    assert.equal(en.status, 200);
+    assert.match(en.text, /Beer/);
+    assert.match(en.text, /Cider/);
+    assert.match(en.text, /Others/);
+    assert.doesNotMatch(en.text, /<!DOCTYPE html>/);
+
+    const finnish = await fetch("/drinks?tab=0", { headers: fi });
+    assert.equal(finnish.status, 200);
+    assert.match(finnish.text, /Olut/);
+    assert.match(finnish.text, /Siideri/);
+    assert.match(finnish.text, /Muut/);
+    assert.match(finnish.text, /Draft IPA/);
+    assert.doesNotMatch(finnish.text, /<!DOCTYPE html>/);
+
+    const cocktails = await fetch("/drinks?tab=3", { headers: fi });
+    assert.match(cocktails.text, /Cocktailit/);
+    assert.match(cocktails.text, /Ompu Old Fashioned/);
+  });
+
+  it("localizes code-owned fallback texts in Finnish", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    try {
+      const site = JSON.parse(backup);
+      for (const key of [
+        "hero_tagline",
+        "hero_opening_hours",
+        "home_content",
+        "footer_hours",
+        "footer_address",
+        "footer_rule",
+        "drinks_subtitle",
+        "djs_subtitle",
+        "art_subtitle",
+      ]) site[key] = "";
+      fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
+
+      const home = await fetch("/", { headers: fi });
+      assert.match(home.text, /Juomat\. Musiikki\. Yön tullen\./);
+      assert.match(home.text, /TO–LA 20:00–02:00/);
+      assert.match(home.text, /Tila/);
+      assert.match(home.text, /Katso koko juomalista/);
+      assert.match(home.text, /To–La 20:00–02:00/);
+      assert.match(home.text, /Vinyl Lane 42/);
+      assert.match(home.text, /Vain 30\+/);
+
+      const drinks = await fetch("/drinks", { headers: fi });
+      assert.match(drinks.text, /Valmistettu huolella\. Ilman oikoteitä\./);
+      const djs = await fetch("/djs", { headers: fi });
+      assert.match(djs.text, /Ompun soundi\./);
+      const art = await fetch("/art", { headers: fi });
+      assert.match(art.text, /Tilassa esillä olevaa taidetta\. Vaihtuu kuukausittain\./);
+
+      const en = await fetch("/");
+      assert.match(en.text, /Drinks\. Music\. After dark\./);
+      assert.match(en.text, /The Room/);
+      const enDrinks = await fetch("/drinks");
+      assert.match(enDrinks.text, /Crafted\. No shortcuts\./);
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("leaves admin UI in English even with Finnish cookie", async () => {
+    const login = await fetch("/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", cookie: "ompu_lang=fi" },
+      body: "password=" + TEST_PW,
+    });
+    const adminCookie = login.headers.get("set-cookie").split(";")[0] + "; ompu_lang=fi";
+    const res = await fetch("/admin/drinks", { headers: { cookie: adminCookie } });
+    assert.equal(res.status, 200);
+    assert.match(res.text, /<html lang="en">/);
+    assert.match(res.text, /Manage Drinks/);
+    assert.match(res.text, /Ompu Old Fashioned/);
+    assert.doesNotMatch(res.text, /Juomat/);
+
+    const loginPage = await fetch("/admin", { headers: { cookie: "ompu_lang=fi" } });
+    assert.match(loginPage.text, /<html lang="en">/);
+    assert.match(loginPage.text, /Password/);
+  });
+});
+
 // --- Admin auth ---
 
 describe("Admin auth", () => {

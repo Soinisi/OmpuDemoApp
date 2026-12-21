@@ -13,6 +13,7 @@ const DJ_PW = (process.env.DJ_PASSWORD || "").trim();
 const ART_PW = (process.env.ART_PASSWORD || "").trim();
 const SESSION_SECRET = process.env.SESSION_SECRET || "ompu-bar-secret-" + (ADMIN_PW || "fallback");
 const ADMIN_COOKIE = "ompu_admin";
+const LANG_COOKIE = "ompu_lang";
 const ROOT_DIR = __dirname;
 const USE_BLOBS = IS_NETLIFY || process.env.USE_NETLIFY_BLOBS === "true";
 
@@ -170,6 +171,122 @@ function renderParagraph(text) {
     return `  <p style="margin-top:1.5rem">\n    <a href="${escapeHtml(href)}" class="nav-link" style="font-size:0.85rem">${escapeHtml(label)}</a>\n  </p>\n`;
   }
   return `  <p class="section-text">${text}</p>\n`;
+}
+
+const DEFAULT_HOME_CONTENT_FI = `## Tila
+om'pu sijaitsee vanhan levykaupan takana Vinyl Lanella — kylttiä ei ole, vain lämmin oranssi valo, joka valuu raskaan oven alta. Astu sisään ja kaupunki katoaa. Matalat katot, paljas tiili, seinällinen levyjä baarin takana. Äänentoistoa ei valittu — se rakennettiin. Lämmin, täyteläinen, sellainen jossa basson tuntee rinnassa ennen kuin sen kuulee.
+
+Itse baarissa on yksi mustaksi hiottu tammilevy. Sen takana hyllyt kohoavat kattoon — pullot valaistuna meripihkan sävyyn. Ei televisioita. Ei hedelmäpelejä. Ei uhmakkaasti huomiota vaativia neonkylttejä. Vain huone, joka tietää tasan mitä on eikä tarvitse selitellä itseään.
+
+## Juomat
+Jokainen listan cocktail syntyi tässä huoneessa tätä huonetta varten. Ei lainattuja reseptejä, ei massojen mieltä miellyttäviä sokeripommeja. Old Fashioned savustetaan hikkorilla. Margarita mustuu aktiivihiilestä. Sour vaihtuu vuodenajan mukaan — sen mukaan, mikä hedelmä on sillä viikolla käyttämisen arvoinen.
+
+Olut tulee enintään viidenkymmenen kilometrin päästä. Viini on luonnollista, omituista, elävää — tarjoilee ihminen, joka osaa kertoa viljelijän nimen. Jos haluat vodkasoodan, voit saada sellaisen, mutta kukaan ei teeskentele sen olevan hyvä idea.
+
+[Katso koko juomalista →](/drinks)
+
+## Ääni
+Musiikki ei ole täällä taustaa — se on puoli syytä tulla. Torstait kallistuvat syviin ja hypnoottisiin sävyihin. Perjantait venyvät funkista afrobeatistä siihen, mitä valitsija kaivoi laatikostaan sinä iltapäivänä. Lauantait venyvät pitkälle — minimalia, dubia, sellaista technoa joka tuntuu pulssilta eikä kappaleelta.
+
+Kaikki vinyyliltä. Ei kannettavia. Ei soittolistoja. Jokainen täällä soittava DJ tuntee huoneen — tietää, miten ääni täyttää matalat nurkat, koska antaa kappaleen hengittää ja koska painaa. Joidenkin iltojen aikana kuulet levyjä, joita ei ole painettu vuoden 1978 jälkeen. Joidenkin iltojen aikana kuulet asioita, joita et löydä mistään muualta.
+
+[Katso kuka soittaa →](/djs)
+
+## Säännöt
+<strong>Vain 30+.</strong> Ei mikään gimmick — vain sellainen huone, jollaisen haluamme. Ei henkkareita, ei sisäänpääsyä. <strong>Ei valokuvia.</strong> Se mikä täällä tapahtuu, jää hämärään. <strong>Ei suuria seurueita.</strong> Enintään neljä ihmistä; kuusi, jos varaat etukäteen. <strong>Ei huutamista baaritiskin yli.</strong> Olet kolmen jalan päässä baarimikosta — käytä ääntäsi.
+
+## Löydät meidät
+Vinyl Lane 42 — kävele levykaupan ohi, käänny vasemmalle sisäpihalla, etsi oranssia valoa oven alta. Koputa kahdesti.
+
+Torstaista lauantaihin, 20:00 myöhään asti. Ei pöytävarauksia paitsi 4–6 hengen seurueille — lähetä sähköpostia room@ompu.bar vähintään 48 tuntia etukäteen.`;
+
+const STRINGS = {
+  en: {
+    "nav.drinks": "Drinks",
+    "nav.djs": "DJs",
+    "nav.art": "Art",
+    "nav.language": "Language",
+    "lang.en": "English",
+    "lang.fi": "Finnish",
+    "home.title": "Home",
+    "home.tagline": "Drinks. Music. After dark.",
+    "home.hours": "THU–SAT 20:00–02:00",
+    "drinks.title": "Drinks",
+    "drinks.subtitle": "Crafted. No shortcuts.",
+    "drinks.tab.beerCiderOthers": "Beer, Cider &amp; Others",
+    "drinks.tab.wine": "Wine",
+    "drinks.tab.spirits": "Hard Spirits",
+    "drinks.tab.cocktails": "Cocktails",
+    "drink.category.beer": "Beer",
+    "drink.category.cider": "Cider",
+    "drink.category.others": "Others",
+    "drink.category.wine": "Wine",
+    "drink.category.spirits": "Spirits",
+    "drink.category.cocktails": "Cocktails",
+    "djs.title": "DJs",
+    "djs.heading": "Lineup",
+    "djs.subtitle": "The sound of ompu.",
+    "djs.upcoming": "Upcoming",
+    "djs.empty": "No upcoming sets. Check back soon.",
+    "djs.past": "Past Sets",
+    "art.title": "Art",
+    "art.subtitle": "Work exhibited inside the room. Rotating monthly.",
+    "art.artists": "Artists",
+    "art.artworks": "Artworks",
+    "art.empty": "No artworks yet.",
+    "footer.hours": "Thu–Sat 20:00–02:00",
+    "footer.address": "42 Vinyl Lane",
+    "footer.rule": "30+ only",
+  },
+  fi: {
+    "nav.drinks": "Juomat",
+    "nav.djs": "DJ:t",
+    "nav.art": "Taide",
+    "nav.language": "Kieli",
+    "lang.en": "englanti",
+    "lang.fi": "suomi",
+    "home.title": "Etusivu",
+    "home.tagline": "Juomat. Musiikki. Yön tullen.",
+    "home.hours": "TO–LA 20:00–02:00",
+    "drinks.title": "Juomat",
+    "drinks.subtitle": "Valmistettu huolella. Ilman oikoteitä.",
+    "drinks.tab.beerCiderOthers": "Olut, siideri ja muut",
+    "drinks.tab.wine": "Viini",
+    "drinks.tab.spirits": "Väkevät viinat",
+    "drinks.tab.cocktails": "Cocktailit",
+    "drink.category.beer": "Olut",
+    "drink.category.cider": "Siideri",
+    "drink.category.others": "Muut",
+    "drink.category.wine": "Viini",
+    "drink.category.spirits": "Väkevät",
+    "drink.category.cocktails": "Cocktailit",
+    "djs.title": "DJ:t",
+    "djs.heading": "Ohjelma",
+    "djs.subtitle": "Ompun soundi.",
+    "djs.upcoming": "Tulossa",
+    "djs.empty": "Ei tulevia settejä. Tarkista myöhemmin uudelleen.",
+    "djs.past": "Menneet setit",
+    "art.title": "Taide",
+    "art.subtitle": "Tilassa esillä olevaa taidetta. Vaihtuu kuukausittain.",
+    "art.artists": "Taiteilijat",
+    "art.artworks": "Teokset",
+    "art.empty": "Ei teoksia vielä.",
+    "footer.hours": "To–La 20:00–02:00",
+    "footer.address": "Vinyl Lane 42",
+    "footer.rule": "Vain 30+",
+  },
+};
+
+function getLang(req) {
+  return getCookie(req, LANG_COOKIE) === "fi" ? "fi" : "en";
+}
+
+function translate(lang, key, fallback) {
+  return (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || fallback || key;
+}
+
+function defaultHomeContent(lang) {
+  return lang === "fi" ? DEFAULT_HOME_CONTENT_FI : DEFAULT_HOME_CONTENT;
 }
 
 // --- Data helpers ---
@@ -342,13 +459,24 @@ function sign(value) {
 
 // --- Layout ---
 
+function langSwitcher(lang, next) {
+  const nextParam = encodeURIComponent(next || "/");
+  const link = (code) => `/lang/${code}?next=${nextParam}`;
+  return `<div class="lang-switch" role="group" aria-label="${translate(lang, "nav.language")}">
+      <a href="${link("en")}" class="lang-link${lang === "en" ? " active" : ""}" title="${translate(lang, "lang.en")}"${lang === "en" ? ' aria-current="true"' : ""}>EN</a>
+      <span class="lang-sep" aria-hidden="true">/</span>
+      <a href="${link("fi")}" class="lang-link${lang === "fi" ? " active" : ""}" title="${translate(lang, "lang.fi")}"${lang === "fi" ? ' aria-current="true"' : ""}>FI</a>
+    </div>`;
+}
+
 function layout(title, body, opts = {}) {
-  const subtitle = opts.subtitle || "";
-  const footerHours = opts.footerHours || "Thu–Sat 20:00–02:00";
-  const footerAddress = opts.footerAddress || "42 Vinyl Lane";
-  const footerRule = opts.footerRule || "30+ only";
+  const lang = opts.lang === "fi" ? "fi" : "en";
+  const tr = (key) => translate(lang, key);
+  const footerHours = opts.footerHours || tr("footer.hours");
+  const footerAddress = opts.footerAddress || tr("footer.address");
+  const footerRule = opts.footerRule || tr("footer.rule");
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -364,10 +492,13 @@ function layout(title, body, opts = {}) {
     <a href="/" class="nav-logo">
       <img src="/logo.svg" alt="ompu" height="52">
     </a>
-    <div class="nav-links">
-      <a href="/drinks" class="nav-link${title === "Drinks" ? " active" : ""}">Drinks</a>
-      <a href="/djs" class="nav-link${title === "DJs" ? " active" : ""}">DJs</a>
-      <a href="/art" class="nav-link${title === "Art" ? " active" : ""}">Art</a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="/drinks" class="nav-link${opts.active === "drinks" ? " active" : ""}">${tr("nav.drinks")}</a>
+        <a href="/djs" class="nav-link${opts.active === "djs" ? " active" : ""}">${tr("nav.djs")}</a>
+        <a href="/art" class="nav-link${opts.active === "art" ? " active" : ""}">${tr("nav.art")}</a>
+      </div>
+      ${langSwitcher(lang, opts.next)}
     </div>
   </nav>
   <main class="main" id="main">
@@ -392,15 +523,29 @@ function indent(str, n) {
 // PUBLIC PAGES
 // ============================================================
 
-app.get("/", asyncHandler(async (_req, res) => {
+app.get("/lang/:lang", (req, res) => {
+  const lang = req.params.lang === "fi" ? "fi" : "en";
+  res.cookie(LANG_COOKIE, lang, {
+    path: "/",
+    sameSite: "lax",
+    secure: IS_NETLIFY,
+    maxAge: 1000 * 60 * 60 * 24 * 365,
+  });
+  const next = typeof req.query.next === "string" && req.query.next.startsWith("/") && !req.query.next.startsWith("//") ? req.query.next : "/";
+  res.redirect(next);
+});
+
+app.get("/", asyncHandler(async (req, res) => {
+  const lang = getLang(req);
+  const tr = (key) => translate(lang, key);
   const site = await loadSite();
-  const tagline = site.hero_tagline || "Drinks. Music. After dark.";
-  const hoursText = site.hero_opening_hours || "THU–SAT 20:00–02:00";
+  const tagline = site.hero_tagline || tr("home.tagline");
+  const hoursText = site.hero_opening_hours || tr("home.hours");
   const hoursLines = hoursText.split("\n").map(l => l.trim()).filter(Boolean);
-  const bodyContent = renderHomeContent(site.home_content || DEFAULT_HOME_CONTENT);
+  const bodyContent = renderHomeContent(site.home_content || defaultHomeContent(lang));
   res.send(
     layout(
-      "Home",
+      tr("home.title"),
       `
 <div class="hero">
   ${site.hero_image ? `<div class="hero-bg"><img src="/images/${site.hero_image}" class="hero-bg-img"></div>` : ""}
@@ -412,19 +557,21 @@ app.get("/", asyncHandler(async (_req, res) => {
 </div>
 
 ${bodyContent}`,
-      { footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
+      { lang, next: req.originalUrl, footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
     )
   );
 }));
 
 app.get("/drinks", asyncHandler(async (req, res) => {
+  const lang = getLang(req);
+  const tr = (key) => translate(lang, key);
   const drinks = await loadDrinks();
   const site = await loadSite();
   const tabs = [
-    { label: "Beer, Cider &amp; Others", cats: ["beer", "cider", "others"] },
-    { label: "Wine", cats: ["wine"] },
-    { label: "Hard Spirits", cats: ["spirits"] },
-    { label: "Cocktails", cats: ["cocktails"] },
+    { label: tr("drinks.tab.beerCiderOthers"), cats: ["beer", "cider", "others"] },
+    { label: tr("drinks.tab.wine"), cats: ["wine"] },
+    { label: tr("drinks.tab.spirits"), cats: ["spirits"] },
+    { label: tr("drinks.tab.cocktails"), cats: ["cocktails"] },
   ];
   const visible = tabs.filter((t) => t.cats.some((c) => drinks.some((d) => d.category === c)));
   const tabIdx = parseInt(req.query.tab) || 0;
@@ -433,16 +580,16 @@ app.get("/drinks", asyncHandler(async (req, res) => {
   const filtered = drinks.filter((d) => activeTab.cats.includes(d.category));
 
   if ("tab" in req.query) {
-    return res.send(groupedDrinkCards(filtered, activeTab.cats));
+    return res.send(groupedDrinkCards(filtered, activeTab.cats, lang));
   }
 
   res.send(
     layout(
-      "Drinks",
+      tr("drinks.title"),
       `
 <div class="page-header">
-  <h1 class="page-title">Drinks</h1>
-  <p class="page-subtitle">${site.drinks_subtitle || "Crafted. No shortcuts."}</p>
+  <h1 class="page-title">${tr("drinks.title")}</h1>
+  <p class="page-subtitle">${site.drinks_subtitle || tr("drinks.subtitle")}</p>
 </div>
 <div class="tabs" role="tablist">
   ${visible
@@ -461,19 +608,19 @@ app.get("/drinks", asyncHandler(async (req, res) => {
   <div class="spinner"></div>
 </div>
 <div id="drink-list">
-  ${groupedDrinkCards(filtered, activeTab.cats)}
+  ${groupedDrinkCards(filtered, activeTab.cats, lang)}
 </div>`,
-      { subtitle: site.drinks_subtitle, footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
+      { lang, active: "drinks", next: req.originalUrl, subtitle: site.drinks_subtitle, footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
     )
   );
 }));
 
-function groupedDrinkCards(drinks, cats) {
+function groupedDrinkCards(drinks, cats, lang) {
   return cats
     .map((cat) => {
       const items = drinks.filter((d) => d.category === cat);
       if (!items.length) return "";
-      const label = cat === "others" ? "Others" : capitalize(cat);
+      const label = translate(lang, `drink.category.${cat}`, capitalize(cat));
       return `
 <div class="drink-group">
   <h3 class="drink-group-title">${label}</h3>
@@ -493,7 +640,9 @@ function drinkCard(d) {
 </div>`;
 }
 
-app.get("/djs", asyncHandler(async (_req, res) => {
+app.get("/djs", asyncHandler(async (req, res) => {
+  const lang = getLang(req);
+  const tr = (key) => translate(lang, key);
   const djs = await loadDJs();
   const site = await loadSite();
   const now = new Date();
@@ -506,18 +655,18 @@ app.get("/djs", asyncHandler(async (_req, res) => {
 
   res.send(
     layout(
-      "DJs",
+      tr("djs.title"),
       `
 <div class="page-header">
-  <h1 class="page-title">Lineup</h1>
-  <p class="page-subtitle">${site.djs_subtitle || "The sound of ompu."}</p>
+  <h1 class="page-title">${tr("djs.heading")}</h1>
+  <p class="page-subtitle">${site.djs_subtitle || tr("djs.subtitle")}</p>
 </div>
 <section class="section">
-  <h2 class="section-title">Upcoming</h2>
+  <h2 class="section-title">${tr("djs.upcoming")}</h2>
   <div class="dj-list">
     ${upcoming.length
-      ? upcoming.map(djRow).join("\n    ")
-      : '<p class="empty">No upcoming sets. Check back soon.</p>'}
+      ? upcoming.map((d) => djRow(d, lang)).join("\n    ")
+      : `<p class="empty">${tr("djs.empty")}</p>`}
   </div>
 </section>
 ${
@@ -525,23 +674,23 @@ ${
     ? `
 <section class="section">
   <button class="toggle-btn reveal" onclick="this.nextElementSibling.classList.toggle('hidden')">
-    Past Sets
+    ${tr("djs.past")}
   </button>
   <div class="dj-list hidden">
-    ${past.map(djRow).join("\n    ")}
+    ${past.map((d) => djRow(d, lang)).join("\n    ")}
   </div>
 </section>`
     : ""
 }`
     ,
-    { subtitle: site.djs_subtitle, footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
+    { lang, active: "djs", next: req.originalUrl, subtitle: site.djs_subtitle, footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
     )
   );
 }));
 
-function djRow(d) {
+function djRow(d, lang) {
   const date = new Date(d.date);
-  const day = date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const day = date.toLocaleDateString(lang === "fi" ? "fi-FI" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
   return `
 <div class="dj-item reveal">
   <div class="dj-date">${d.image ? `<img src="/images/${d.image}" class="dj-photo">` : ""}
@@ -556,37 +705,39 @@ function djRow(d) {
 </div>`;
 }
 
-app.get("/art", asyncHandler(async (_req, res) => {
+app.get("/art", asyncHandler(async (req, res) => {
+  const lang = getLang(req);
+  const tr = (key) => translate(lang, key);
   const artworks = await loadArtworks();
   const artists = await loadArtists();
   const site = await loadSite();
   res.send(
     layout(
-      "Art",
+      tr("art.title"),
       `
 <div class="page-header">
-  <h1 class="page-title">Art</h1>
-  <p class="page-subtitle">${site.art_subtitle || "Work exhibited inside the room. Rotating monthly."}</p>
+  <h1 class="page-title">${tr("art.title")}</h1>
+  <p class="page-subtitle">${site.art_subtitle || tr("art.subtitle")}</p>
 </div>
-${artists.length ? artistsSection(artists) : ""}
+${artists.length ? artistsSection(artists, lang) : ""}
 <section class="section reveal">
-  <h2 class="section-title">Artworks</h2>
+  <h2 class="section-title">${tr("art.artworks")}</h2>
   <div class="artwork-list">
 ${artworks.length
   ? artworks.map(artworkCard).join("\n")
-  : '<p class="empty">No artworks yet.</p>'}
+  : `<p class="empty">${tr("art.empty")}</p>`}
   </div>
 </section>`
     ,
-    { subtitle: site.art_subtitle, footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
+    { lang, active: "art", next: req.originalUrl, subtitle: site.art_subtitle, footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
     )
   );
 }));
 
-function artistsSection(artists) {
+function artistsSection(artists, lang) {
   return `
 <section class="section reveal">
-  <h2 class="section-title">Artists</h2>
+  <h2 class="section-title">${translate(lang, "art.artists")}</h2>
   <div class="artist-list">
     ${artists.map(artistCard).join("\n  ")}
   </div>

@@ -61,7 +61,15 @@ a:hover { color: var(--orange-warm); }
 
 .nav-logo { display: flex; align-items: center; }
 
+.nav-right { display: flex; align-items: center; gap: 1.5rem; }
+
 .nav-links { display: flex; gap: 2.5rem; }
+
+.lang-switch { display: flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); }
+.lang-link { color: var(--muted); }
+.lang-link:hover { color: var(--text); }
+.lang-link.active { color: var(--text); }
+.lang-sep { color: var(--divider); }
 
 .nav-link {
   color: var(--muted);
@@ -788,6 +796,7 @@ select.input {
 
 @media (max-width: 600px) {
   .nav { padding: 0 1rem; }
+  .nav-right { gap: 0.75rem; }
   .nav-links { gap: 1rem; }
   .nav-link { font-size: 0.8rem; }
   .main { padding: 2rem 1rem 4rem; }
