@@ -7,6 +7,7 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 ## [Unreleased]
 
 ### Fixed
+- Public `/drinks` page no longer overflows horizontally on mobile — drink tabs wrap onto multiple lines at narrow widths. (#26)
 - Uploaded images no longer served corrupted on Netlify — `serverless-http` now handles image responses as binary. (#20)
 
 ## [1.1.0] - 2026-08-22
