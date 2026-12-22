@@ -70,7 +70,7 @@ Production data is independent from git. The first Netlify request seeds Blob st
 npm test
 ```
 
-Uses Node's built-in test runner. 66 tests cover all public pages, language switching, admin CRUD, role-based auth, and the Netlify build ignore rule.
+Uses Node's built-in test runner. Covers all public pages, language switching, admin CRUD, role-based auth, and the Netlify build ignore rule.
 
 Full changes can be validated end-to-end with the local [`no-mistakes`](https://kunchenguid.github.io/no-mistakes/) gate: commit on a feature branch, then `no-mistakes axi run --intent "..."` (review, test, document, lint, push, PR, CI). See `AGENTS.md` → Quality gate.
 
