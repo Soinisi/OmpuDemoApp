@@ -36,7 +36,7 @@ const FIXTURE_HTML = `<!DOCTYPE html>
 <html><body><div id="out">pending</div><iframe id="f" scrolling="no" style="border:0"></iframe>
 <script>
 const f = document.getElementById('f');
-const sizes = [[320, 740], [360, 740], [390, 844], [430, 932], [600, 800], [601, 800], [640, 800], [700, 800], [1024, 768]];
+const sizes = [[320, 740], [360, 740], [390, 844], [430, 932], [600, 800], [601, 800], [640, 800], [700, 800], [768, 800], [1024, 768]];
 const pages = ['/', '/drinks', '/djs', '/art'];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 function loadSrc(src) {
@@ -165,7 +165,7 @@ function measureLayout() {
   });
 }
 
-const WIDTHS = [320, 360, 390, 430, 600, 601, 640, 700, 1024];
+const WIDTHS = [320, 360, 390, 430, 600, 601, 640, 700, 768, 1024];
 
 describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable available" }, () => {
   it("separates page links from the language switcher without overflow on all public pages", async () => {
@@ -197,15 +197,16 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
             assert.equal(m.activeNav.length, 1, `${label}: one active page link`);
           }
 
+          assert.ok(m.langH >= 44, `${label}: language switcher touch height ${m.langH}`);
+          assert.ok(m.langMinW >= 24, `${label}: language switcher tap width ${m.langMinW}`);
+          assert.ok(m.linkMinW >= 24, `${label}: nav link tap width ${m.linkMinW}`);
+
           if (width <= 720) {
             assert.ok(m.logoH >= 44, `${label}: logo touch height ${m.logoH}`);
-            assert.ok(m.langH >= 44, `${label}: language switcher touch height ${m.langH}`);
             assert.ok(m.linkH >= 44, `${label}: nav touch height ${m.linkH}`);
           }
 
           if (width <= 430) {
-            assert.ok(m.langMinW >= 24, `${label}: language switcher tap width ${m.langMinW}`);
-            assert.ok(m.linkMinW >= 24, `${label}: nav link tap width ${m.linkMinW}`);
             assert.ok(m.langFont >= 12, `${label}: language switcher font ${m.langFont}`);
             assert.ok(Math.abs(m.linkFont - m.langFont) < 0.1, `${label}: matching link and language font sizes`);
             assert.ok(m.gapLinksLang <= 20, `${label}: page links grouped with switcher ${m.gapLinksLang}`);
