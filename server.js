@@ -494,7 +494,7 @@ function layout(title, body, opts = {}) {
   <script src="/app.js" defer></script>
 </head>
 <body hx-boost="true" hx-swap="innerHTML transition:true">
-  <nav class="nav">
+  <nav class="nav" data-lang="${lang}">
     <a href="/" class="nav-logo">
       <img src="/logo.svg" alt="ompu" height="52">
     </a>

@@ -48,6 +48,8 @@ animatePrices();
 
 // Re-run after htmx content swaps
 document.body.addEventListener("htmx:afterSwap", () => {
+  const nav = document.querySelector(".nav[data-lang]");
+  if (nav) document.documentElement.lang = nav.dataset.lang;
   observeReveal();
   animatePrices();
 });
