@@ -11,7 +11,8 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - Netlify build ignore rule skips deploys when only non-runtime files change, while runtime changes still build and deploy. (#23)
 
 ### Fixed
-- Public mobile navigation now fits phone viewports with a visible, touch-friendly EN/FI language switcher. (#23)
+- Public navigation separates page links from the EN/FI language switcher and keeps page links close to the logo on mobile, with touch-friendly controls. (#23)
+- Mobile `/drinks` tab strip now wraps instead of causing horizontal overflow, keeping all tabs visible and tappable. (#26)
 - Uploaded images no longer served corrupted on Netlify — `serverless-http` now handles image responses as binary. (#20)
 
 ## [1.1.0] - 2026-08-22

@@ -36,7 +36,8 @@ const FIXTURE_HTML = `<!DOCTYPE html>
 <html><body><div id="out">pending</div><iframe id="f" scrolling="no" style="border:0"></iframe>
 <script>
 const f = document.getElementById('f');
-const sizes = [[320, 740], [360, 740], [390, 844], [430, 932]];
+const sizes = [[320, 740], [360, 740], [390, 844], [430, 932], [1024, 768]];
+const pages = ['/', '/drinks', '/djs', '/art'];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 function loadSrc(src) {
   return new Promise((resolve, reject) => {
@@ -48,16 +49,27 @@ function loadSrc(src) {
 function measure() {
   const d = f.contentDocument;
   const win = f.contentWindow;
-  const boxes = [...d.querySelectorAll('.nav-logo, .nav-links .nav-link, .lang-switch a')].map((el) => {
+  const box = (el) => {
     const b = el.getBoundingClientRect();
     return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height };
-  });
-  const langLinks = [...d.querySelectorAll('.lang-switch a')].map((el) => el.getBoundingClientRect());
-  const nav = d.querySelector('.nav').getBoundingClientRect();
+  };
+  const navLinks = [...d.querySelectorAll('.nav-links .nav-link')];
+  const langLinks = [...d.querySelectorAll('.lang-switch a')];
+  const langSwitch = d.querySelector('.lang-switch');
+  const nav = box(d.querySelector('.nav'));
+  const logo = box(d.querySelector('.nav-logo'));
+  const linkBoxes = navLinks.map(box);
+  const langBoxes = langLinks.map(box);
+  const boxes = [logo, ...linkBoxes, ...langBoxes];
   const vw = d.documentElement.clientWidth;
   const allIn = boxes.every((b) => b.l >= 0 && b.r <= vw && b.t >= 0 && b.b <= win.innerHeight);
-  const allInNav = boxes.every((b) => b.l >= nav.left && b.r <= nav.right && b.t >= nav.top && b.b <= nav.bottom);
+  const allInNav = boxes.every((b) => b.l >= nav.l && b.r <= nav.r && b.t >= nav.t && b.b <= nav.b);
   const overlap = boxes.some((a, i) => boxes.some((b, j) => i < j && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t));
+  const dividerStyle = getComputedStyle(langSwitch, '::before');
+  const dividerLeft = langSwitch.getBoundingClientRect().left + parseFloat(dividerStyle.left);
+  const activeLang = langLinks.find((a) => a.classList.contains('active'));
+  const inactiveLang = langLinks.find((a) => !a.classList.contains('active'));
+  const activeNav = navLinks.filter((a) => a.classList.contains('active'));
   return {
     vw,
     lang: d.documentElement.lang,
@@ -65,22 +77,39 @@ function measure() {
     allIn,
     allInNav,
     overlap,
-    langRight: boxes[boxes.length - 1].r,
-    langMinW: Math.min(...langLinks.map((b) => b.width)),
-    linkH: boxes[1].h,
-    langFont: parseFloat(getComputedStyle(d.querySelector('.lang-switch')).fontSize),
+    langRight: langBoxes[langBoxes.length - 1].r,
+    langMinW: Math.min(...langBoxes.map((b) => b.w)),
+    langH: Math.min(...langBoxes.map((b) => b.h)),
+    linkMinW: Math.min(...linkBoxes.map((b) => b.w)),
+    linkH: Math.min(...linkBoxes.map((b) => b.h)),
+    langFont: parseFloat(getComputedStyle(langSwitch).fontSize),
+    gapLogoLinks: linkBoxes[0].l - logo.r,
+    gapLinksLang: langBoxes[0].l - linkBoxes[linkBoxes.length - 1].r,
+    divider: {
+      content: dividerStyle.content,
+      gapLeft: dividerLeft - linkBoxes[linkBoxes.length - 1].r,
+      gapRight: langBoxes[0].l - dividerLeft,
+      width: parseFloat(dividerStyle.width),
+    },
+    activeLang: activeLang ? activeLang.textContent.trim() : '',
+    activeLangColor: activeLang ? getComputedStyle(activeLang).color : '',
+    inactiveLangColor: inactiveLang ? getComputedStyle(inactiveLang).color : '',
+    activeNav: activeNav.map((a) => a.textContent.trim()),
   };
 }
 (async () => {
   const result = {};
   for (const lang of ['en', 'fi']) {
-    await loadSrc('/lang/' + lang + '?next=%2F');
-    result[lang] = [];
-    for (const [w, h] of sizes) {
-      f.style.width = w + 'px';
-      f.style.height = h + 'px';
-      await sleep(30);
-      result[lang].push(measure());
+    result[lang] = {};
+    for (const [index, page] of pages.entries()) {
+      await loadSrc(lang === 'fi' && index === 0 ? '/lang/fi?next=%2F' : page);
+      result[lang][page] = [];
+      for (const [w, h] of sizes) {
+        f.style.width = w + 'px';
+        f.style.height = h + 'px';
+        await sleep(30);
+        result[lang][page].push(measure());
+      }
     }
   }
   document.getElementById('out').textContent = JSON.stringify(result);
@@ -120,7 +149,7 @@ function measureLayout() {
         "--dump-dom",
         `${baseURL}/__mobile_nav_fixture`,
       ],
-      { timeout: 20000, maxBuffer: 5 * 1024 * 1024 },
+      { timeout: 30000, maxBuffer: 5 * 1024 * 1024 },
       (err, stdout) => {
         if (err) return reject(err);
         const match = stdout.match(/<div id="out">([^<]*)<\/div>/);
@@ -134,23 +163,47 @@ function measureLayout() {
   });
 }
 
-describe("Mobile nav layout", { skip: !CHROME && "no Chrome executable available" }, () => {
-  it("keeps nav and language switcher visible and touch-friendly at phone widths", async () => {
+const WIDTHS = [320, 360, 390, 430, 1024];
+
+describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable available" }, () => {
+  it("separates page links from the language switcher without overflow on all public pages", async () => {
     const result = await measureLayout();
     for (const lang of ["en", "fi"]) {
-      for (const [index, width] of [320, 360, 390, 430].entries()) {
-        const m = result[lang][index];
-        const label = `${lang} @ ${width}px`;
-        assert.equal(m.lang, lang, `${label}: active language`);
-        assert.equal(m.vw, width, `${label}: viewport width`);
-        assert.equal(m.docSW, width, `${label}: no horizontal overflow`);
-        assert.equal(m.allIn, true, `${label}: nav controls within viewport`);
-        assert.equal(m.allInNav, true, `${label}: nav controls within nav`);
-        assert.equal(m.overlap, false, `${label}: nav controls do not overlap`);
-        assert.ok(m.langRight <= width, `${label}: language switcher right edge ${m.langRight}`);
-        assert.ok(m.langMinW >= 24, `${label}: language switcher tap width ${m.langMinW}`);
-        assert.ok(m.linkH >= 44, `${label}: nav touch height ${m.linkH}`);
-        assert.ok(m.langFont >= 12, `${label}: language switcher font ${m.langFont}`);
+      for (const page of ["/", "/drinks", "/djs", "/art"]) {
+        for (const [index, width] of WIDTHS.entries()) {
+          const m = result[lang][page][index];
+          const label = `${lang} ${page} @ ${width}px`;
+          assert.equal(m.lang, lang, `${label}: active language`);
+          assert.equal(m.vw, width, `${label}: viewport width`);
+          assert.equal(m.docSW, width, `${label}: no horizontal overflow`);
+          assert.equal(m.allIn, true, `${label}: nav controls within viewport`);
+          assert.equal(m.allInNav, true, `${label}: nav controls within nav`);
+          assert.equal(m.overlap, false, `${label}: nav controls do not overlap`);
+          assert.ok(m.langRight <= width, `${label}: language switcher right edge ${m.langRight}`);
+          assert.ok(m.gapLinksLang >= 16, `${label}: gap between page links and switcher ${m.gapLinksLang}`);
+          assert.notEqual(m.divider.content, "none", `${label}: divider pseudo-element`);
+          assert.ok(m.divider.width >= 1, `${label}: divider width ${m.divider.width}`);
+          assert.ok(m.divider.gapLeft >= 4, `${label}: divider clears page links ${m.divider.gapLeft}`);
+          assert.ok(m.divider.gapRight >= 4, `${label}: divider clears language switcher ${m.divider.gapRight}`);
+
+          assert.equal(m.activeLang, lang === "en" ? "EN" : "FI", `${label}: active language label`);
+          assert.notEqual(m.activeLangColor, m.inactiveLangColor, `${label}: active language styled`);
+          if (page === "/") {
+            assert.deepEqual(m.activeNav, [], `${label}: no active page link on home`);
+          } else {
+            assert.equal(m.activeNav.length, 1, `${label}: one active page link`);
+          }
+
+          if (width <= 430) {
+            assert.ok(m.langMinW >= 24, `${label}: language switcher tap width ${m.langMinW}`);
+            assert.ok(m.langH >= 44, `${label}: language switcher touch height ${m.langH}`);
+            assert.ok(m.linkMinW >= 24, `${label}: nav link tap width ${m.linkMinW}`);
+            assert.ok(m.linkH >= 44, `${label}: nav touch height ${m.linkH}`);
+            assert.ok(m.langFont >= 12, `${label}: language switcher font ${m.langFont}`);
+            assert.ok(m.gapLogoLinks <= 12, `${label}: page links close to logo ${m.gapLogoLinks}`);
+            assert.ok(width - m.langRight <= 16, `${label}: switcher on far right`);
+          }
+        }
       }
     }
   });
