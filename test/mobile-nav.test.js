@@ -36,7 +36,7 @@ const FIXTURE_HTML = `<!DOCTYPE html>
 <html><body><div id="out">pending</div><iframe id="f" scrolling="no" style="border:0"></iframe>
 <script>
 const f = document.getElementById('f');
-const sizes = [[320, 740], [360, 740], [390, 844], [430, 932], [1024, 768]];
+const sizes = [[320, 740], [360, 740], [390, 844], [430, 932], [600, 800], [601, 800], [640, 800], [700, 800], [1024, 768]];
 const pages = ['/', '/drinks', '/djs', '/art'];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 function loadSrc(src) {
@@ -164,7 +164,7 @@ function measureLayout() {
   });
 }
 
-const WIDTHS = [320, 360, 390, 430, 1024];
+const WIDTHS = [320, 360, 390, 430, 600, 601, 640, 700, 1024];
 
 describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable available" }, () => {
   it("separates page links from the language switcher without overflow on all public pages", async () => {
@@ -186,6 +186,7 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
           assert.ok(m.divider.width >= 1, `${label}: divider width ${m.divider.width}`);
           assert.ok(m.divider.gapLeft >= 4, `${label}: divider clears page links ${m.divider.gapLeft}`);
           assert.ok(m.divider.gapRight >= 4, `${label}: divider clears language switcher ${m.divider.gapRight}`);
+          assert.ok(m.gapLogoLinks >= 6, `${label}: page links not attached to logo ${m.gapLogoLinks}`);
 
           assert.equal(m.activeLang, lang === "en" ? "EN" : "FI", `${label}: active language label`);
           assert.notEqual(m.activeLangColor, m.inactiveLangColor, `${label}: active language styled`);
@@ -202,7 +203,6 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
             assert.ok(m.linkH >= 44, `${label}: nav touch height ${m.linkH}`);
             assert.ok(m.langFont >= 12, `${label}: language switcher font ${m.langFont}`);
             assert.ok(Math.abs(m.linkFont - m.langFont) < 0.1, `${label}: matching link and language font sizes`);
-            assert.ok(m.gapLogoLinks >= 6, `${label}: page links not attached to logo ${m.gapLogoLinks}`);
             assert.ok(m.gapLinksLang <= 20, `${label}: page links grouped with switcher ${m.gapLinksLang}`);
             assert.ok(width - m.langRight <= 16, `${label}: switcher on far right`);
           }

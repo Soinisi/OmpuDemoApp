@@ -796,6 +796,15 @@ select.input {
    Responsive
    ============================== */
 
+@media (max-width: 720px) {
+  .nav { padding: 0 1rem; gap: 1rem; }
+  .nav-logo img { height: 38px; width: auto; }
+  .nav-right { gap: 1.75rem; min-width: 0; }
+  .nav-links { gap: 1.25rem; }
+  .nav-link { font-size: 0.75rem; letter-spacing: 0.04em; }
+  .lang-switch::before { left: -0.875rem; }
+}
+
 @media (max-width: 600px) {
   .nav { padding: 0 0.5rem; gap: 0.25rem; }
   .nav-logo img { height: 24px; width: auto; }

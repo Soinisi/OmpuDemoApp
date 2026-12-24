@@ -46,10 +46,16 @@ function animatePrices() {
 observeReveal();
 animatePrices();
 
-// Re-run after htmx content swaps
-document.body.addEventListener("htmx:afterSwap", () => {
+function syncHtmlLang() {
   const nav = document.querySelector(".nav[data-lang]");
   if (nav) document.documentElement.lang = nav.dataset.lang;
+}
+
+// Re-run after htmx content swaps
+document.body.addEventListener("htmx:afterSwap", () => {
+  syncHtmlLang();
   observeReveal();
   animatePrices();
 });
+
+document.body.addEventListener("htmx:historyRestore", syncHtmlLang);
