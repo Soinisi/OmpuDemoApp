@@ -594,7 +594,8 @@ app.get("/drinks", asyncHandler(async (req, res) => {
   const filtered = drinks.filter((d) => activeTab.cats.includes(d.category));
 
   if ("tab" in req.query) {
-    return res.send(groupedDrinkCards(filtered, activeTab.cats, lang));
+    const fragmentLang = req.query.lang === "fi" || req.query.lang === "en" ? req.query.lang : lang;
+    return res.send(groupedDrinkCards(filtered, activeTab.cats, fragmentLang));
   }
 
   res.send(
@@ -610,7 +611,7 @@ app.get("/drinks", asyncHandler(async (req, res) => {
     .map(
       (t, i) =>
         `<button class="tab${i === 0 ? " active" : ""}"
-          hx-get="/drinks?tab=${i}"
+          hx-get="/drinks?tab=${i}&lang=${lang}"
           hx-target="#drink-list"
           hx-swap="innerHTML"
           hx-indicator="#drink-loading"

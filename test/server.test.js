@@ -249,6 +249,24 @@ describe("Language support", () => {
     assert.match(cocktails.text, /Ompu Old Fashioned/);
   });
 
+  it("keeps drink tab fragments in the rendered page language across cookie changes", async () => {
+    const fiPage = await fetch("/drinks", { headers: fi });
+    const fiTab = fiPage.text.match(/hx-get="(\/drinks\?tab=0[^"]*)"/);
+    assert.ok(fiTab);
+    const fiFragment = await fetch(fiTab[1], { headers: { cookie: "ompu_lang=en" } });
+    assert.equal(fiFragment.status, 200);
+    assert.match(fiFragment.text, /Olut/);
+    assert.doesNotMatch(fiFragment.text, /Beer/);
+
+    const enPage = await fetch("/drinks", { headers: { cookie: "ompu_lang=en" } });
+    const enTab = enPage.text.match(/hx-get="(\/drinks\?tab=0[^"]*)"/);
+    assert.ok(enTab);
+    const enFragment = await fetch(enTab[1], { headers: fi });
+    assert.equal(enFragment.status, 200);
+    assert.match(enFragment.text, /Beer/);
+    assert.doesNotMatch(enFragment.text, /Olut/);
+  });
+
   it("localizes code-owned fallback texts in Finnish", async () => {
     const backup = fs.readFileSync(sitePath, "utf-8");
     try {
