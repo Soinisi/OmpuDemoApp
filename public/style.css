@@ -798,10 +798,12 @@ select.input {
 
 @media (max-width: 720px) {
   .nav { padding: 0 1rem; gap: 1rem; }
+  .nav-logo { min-height: 44px; }
   .nav-logo img { height: 38px; width: auto; }
   .nav-right { gap: 1.75rem; min-width: 0; }
   .nav-links { gap: 1.25rem; }
-  .nav-link { font-size: 0.75rem; letter-spacing: 0.04em; }
+  .nav-link { font-size: 0.75rem; letter-spacing: 0.04em; padding: 0.75rem 0; }
+  .lang-link { padding: 0.75rem 0; }
   .lang-switch::before { left: -0.875rem; }
 }
 

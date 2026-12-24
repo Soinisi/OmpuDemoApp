@@ -80,6 +80,7 @@ function measure() {
     langRight: langBoxes[langBoxes.length - 1].r,
     langMinW: Math.min(...langBoxes.map((b) => b.w)),
     langH: Math.min(...langBoxes.map((b) => b.h)),
+    logoH: logo.h,
     linkMinW: Math.min(...linkBoxes.map((b) => b.w)),
     linkH: Math.min(...linkBoxes.map((b) => b.h)),
     linkFont: parseFloat(getComputedStyle(navLinks[0]).fontSize),
@@ -196,11 +197,15 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
             assert.equal(m.activeNav.length, 1, `${label}: one active page link`);
           }
 
+          if (width <= 720) {
+            assert.ok(m.logoH >= 44, `${label}: logo touch height ${m.logoH}`);
+            assert.ok(m.langH >= 44, `${label}: language switcher touch height ${m.langH}`);
+            assert.ok(m.linkH >= 44, `${label}: nav touch height ${m.linkH}`);
+          }
+
           if (width <= 430) {
             assert.ok(m.langMinW >= 24, `${label}: language switcher tap width ${m.langMinW}`);
-            assert.ok(m.langH >= 44, `${label}: language switcher touch height ${m.langH}`);
             assert.ok(m.linkMinW >= 24, `${label}: nav link tap width ${m.linkMinW}`);
-            assert.ok(m.linkH >= 44, `${label}: nav touch height ${m.linkH}`);
             assert.ok(m.langFont >= 12, `${label}: language switcher font ${m.langFont}`);
             assert.ok(Math.abs(m.linkFont - m.langFont) < 0.1, `${label}: matching link and language font sizes`);
             assert.ok(m.gapLinksLang <= 20, `${label}: page links grouped with switcher ${m.gapLinksLang}`);
