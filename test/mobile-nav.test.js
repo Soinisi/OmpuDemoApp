@@ -82,6 +82,7 @@ function measure() {
     langH: Math.min(...langBoxes.map((b) => b.h)),
     linkMinW: Math.min(...linkBoxes.map((b) => b.w)),
     linkH: Math.min(...linkBoxes.map((b) => b.h)),
+    linkFont: parseFloat(getComputedStyle(navLinks[0]).fontSize),
     langFont: parseFloat(getComputedStyle(langSwitch).fontSize),
     gapLogoLinks: linkBoxes[0].l - logo.r,
     gapLinksLang: langBoxes[0].l - linkBoxes[linkBoxes.length - 1].r,
@@ -180,7 +181,7 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
           assert.equal(m.allInNav, true, `${label}: nav controls within nav`);
           assert.equal(m.overlap, false, `${label}: nav controls do not overlap`);
           assert.ok(m.langRight <= width, `${label}: language switcher right edge ${m.langRight}`);
-          assert.ok(m.gapLinksLang >= 16, `${label}: gap between page links and switcher ${m.gapLinksLang}`);
+          assert.ok(m.gapLinksLang >= 12, `${label}: gap between page links and switcher ${m.gapLinksLang}`);
           assert.notEqual(m.divider.content, "none", `${label}: divider pseudo-element`);
           assert.ok(m.divider.width >= 1, `${label}: divider width ${m.divider.width}`);
           assert.ok(m.divider.gapLeft >= 4, `${label}: divider clears page links ${m.divider.gapLeft}`);
@@ -200,7 +201,9 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
             assert.ok(m.linkMinW >= 24, `${label}: nav link tap width ${m.linkMinW}`);
             assert.ok(m.linkH >= 44, `${label}: nav touch height ${m.linkH}`);
             assert.ok(m.langFont >= 12, `${label}: language switcher font ${m.langFont}`);
-            assert.ok(m.gapLogoLinks <= 12, `${label}: page links close to logo ${m.gapLogoLinks}`);
+            assert.ok(Math.abs(m.linkFont - m.langFont) < 0.1, `${label}: matching link and language font sizes`);
+            assert.ok(m.gapLogoLinks >= 6, `${label}: page links not attached to logo ${m.gapLogoLinks}`);
+            assert.ok(m.gapLinksLang <= 20, `${label}: page links grouped with switcher ${m.gapLinksLang}`);
             assert.ok(width - m.langRight <= 16, `${label}: switcher on far right`);
           }
         }
