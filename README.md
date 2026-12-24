@@ -76,4 +76,4 @@ Full changes can be validated end-to-end with the local [`no-mistakes`](https://
 
 ## Tech
 
-Express, multer, htmx (CDN), vanilla CSS, ~50 lines vanilla JS.
+Express, multer, htmx (CDN), vanilla CSS, ~60 lines vanilla JS.
