@@ -30,9 +30,10 @@ ADMIN_PASSWORD=yourpass node server.js
 - Generic persistence: `loadData(name)` reads from blob or disk, seeds bundled JSON if blob empty
 - `saveData(name, data)` writes to blob (`setJSON`) or `fs.writeFileSync`
 - Wrappers: `loadDrinks()`, `saveDrinks(data)`, etc. — all route through `loadData`/`saveData`
+- Bilingual texts: English is stored in the existing field, optional Finnish in `<field>_fi` (site texts and record text fields). Resolution: active language if non-blank, else the other language if non-blank, else empty. A legacy object without `<field>_fi` treats a non-blank shared field as both languages; if the legacy site field is blank, `siteText()` falls back to the bundled `data/site.json` seed values. Explicitly saving both languages blank renders empty. Editable site default texts live in `data/site.json`; `server.js` only keeps code-owned UI chrome strings in `STRINGS`.
 - Images: `saveUploadedImage(file)` → returns filename; `removeImage(filename)` cleans up
 - Multer switches `diskStorage` (local) vs `memoryStorage` (blobs) based on `USE_BLOBS`
-- Seed data in `data/*.json` is only used on first deploy if blob store is empty; never overwrites production data
+- Seed data in `data/*.json` is used on first deploy if blob store is empty and never overwrites production data; bundled `data/site.json` also provides the language fallback texts for legacy site blobs missing blank fields
 
 ## Conventions
 - **Mobile-first:** mobile display and correctness are top priorities, not just first-view order — treat a portrait phone viewport as the primary layout and verify it renders correctly (layout, no horizontal overflow, touch-friendly controls, responsive sizing) before adapting for larger screens
@@ -46,7 +47,8 @@ ADMIN_PASSWORD=yourpass node server.js
 - **Price handling:** stored as float internally; input `type="text"` accepts `8.5` or `8,5` via `parsePrice()`; display via `formatPrice()` — comma separator, 2 decimal places (`€8,50`), whole numbers no trailing zeros (`€8`)
 - **Date handling (DJs):** stored as `yyyy-mm-dd`; admin input `dd/mm/yyyy` text field via `parseEUDate()`/`formatEUDate()`; public display via `toLocaleDateString(lang === "fi" ? "fi-FI" : "en-GB", ...)`
 - **Admin dropdowns:** `categoryDropdown(selected)` helper generates `<select>` options to avoid duplication
-- **Homepage content:** `site.home_content` is mini-markdown — `## ` headings become `<section>` blocks, a `[label](url)` line becomes a link (rendered by `renderHomeContent()`)
+- **Homepage content:** `site.home_content` (EN) and `site.home_content_fi` (FI, optional) are mini-markdown — `## ` headings become `<section>` blocks, a `[label](url)` line becomes a link (rendered by `renderHomeContent()`)
+- **Admin bilingual fields:** each editable text field renders an EN/FI toggle editing one shared box; hidden inputs submit `<field>` and `<field>_fi`; inline status shows inherited/shared state (`Shared: FI inherits EN`); site sections swap only their own section with inline `Saved` via `/admin.js` and `public/style.css`
 
 ## Routes
 | Path | Purpose |

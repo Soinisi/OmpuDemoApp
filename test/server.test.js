@@ -162,9 +162,10 @@ describe("Language support", () => {
     assert.match(home.text, /www\.facebook\.com\/ompu\.bar/);
     assert.match(home.text, /Instagram: barompu/);
     assert.match(home.text, /aria-label="Kieli"/);
-    // Values stored in data/site.json render as entered
-    assert.match(home.text, /Drinks\. Music\. After dark\./);
-    assert.match(home.text, /42 Vinyl Lane/);
+    // Values stored in data/site.json render in the active language
+    assert.match(home.text, /Juomat\. Musiikki\. Taide\./);
+    assert.match(home.text, /Siltasaarenkatu 15/);
+    assert.match(home.text, /Vain 18\+/);
   });
 
   it("switcher sets a long-lived root cookie and preserves the URL", async () => {
@@ -183,7 +184,7 @@ describe("Language support", () => {
     assert.match(drinks.text, /Väkevät viinat/);
     assert.match(drinks.text, /Cocktailit/);
     assert.match(drinks.text, /Draft IPA/);
-    assert.match(drinks.text, /Crafted\. No shortcuts\./);
+    assert.match(drinks.text, /Kaikenlaisia juomia\. Hanassa on Olvia, Sandelsia ja Westonsia\./);
 
     const djs = await fetch("/djs", { headers: { cookie } });
     assert.match(djs.text, /<html lang="fi">/);
@@ -191,14 +192,14 @@ describe("Language support", () => {
     assert.match(djs.text, /Tulossa/);
     assert.match(djs.text, /Ei tulevia settejä/);
     assert.match(djs.text, /Menneet setit/);
-    assert.match(djs.text, /The sound of ompu\./);
+    assert.match(djs.text, /Ompun soundi\./);
 
     const art = await fetch("/art", { headers: { cookie } });
     assert.match(art.text, /<html lang="fi">/);
     assert.match(art.text, /Taiteilijat/);
     assert.match(art.text, /Teokset/);
     assert.match(art.text, /Elena Vos/);
-    assert.match(art.text, /Work exhibited inside the room\. Rotating monthly\./);
+    assert.match(art.text, /Om'pu galleria\./);
   });
 
   it("rejects open redirect targets in next", async () => {
@@ -272,11 +273,11 @@ describe("Language support", () => {
     assert.doesNotMatch(enFragment.text, /Olut/);
   });
 
-  it("localizes code-owned fallback texts in Finnish", async () => {
+  it("renders empty site texts when both languages are explicitly blank", async () => {
     const backup = fs.readFileSync(sitePath, "utf-8");
     try {
       const site = JSON.parse(backup);
-      for (const key of [
+      const fields = [
         "hero_tagline",
         "hero_opening_hours",
         "home_content",
@@ -286,35 +287,126 @@ describe("Language support", () => {
         "drinks_subtitle",
         "djs_subtitle",
         "art_subtitle",
-      ]) site[key] = "";
+      ];
+      for (const key of fields) {
+        site[key] = "";
+        site[key + "_fi"] = "";
+      }
       fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
 
-      const home = await fetch("/", { headers: fi });
-      assert.match(home.text, /Juomat\. Musiikki\. Taide\./);
-      assert.match(home.text, /Ma–To 12–02, Pe 12–03, La 11–03, Su 11–02/);
-      assert.match(home.text, /Om&#39;pu/);
-      assert.match(home.text, /Me OM'PU olemme baari/);
-      assert.match(home.text, /Bingot/);
-      assert.match(home.text, /Yhteystiedot/);
-      assert.equal((home.text.match(/<p class="section-text">/g) || []).length, 3);
-      assert.match(home.text, /Siltasaarenkatu 15/);
-      assert.match(home.text, /Vain 18\+/);
+      for (const headers of [{}, fi]) {
+        const lang = headers === fi ? "fi" : "en";
+        const home = await fetch("/", { headers });
+        assert.match(home.text, new RegExp(`<html lang="${lang}">`));
+        assert.doesNotMatch(home.text, /Drinks\. Music\. After dark\.|Juomat\. Musiikki\. Taide\./);
+        assert.doesNotMatch(home.text, /The Room|Me OM'PU/);
+        assert.doesNotMatch(home.text, /42 Vinyl Lane|Siltasaarenkatu 15/);
+        assert.match(home.text, /<footer class="footer">\s*<p>\s*&nbsp;\|&nbsp;\s*&nbsp;\|&nbsp;\s*<\/p>/);
 
-      const drinks = await fetch("/drinks", { headers: fi });
-      assert.match(drinks.text, /Kaikenlaisia juomia\. Hanassa on Olvia, Sandelsia ja Westonsia\./);
-      const djs = await fetch("/djs", { headers: fi });
-      assert.match(djs.text, /Ompun soundi\./);
-      const art = await fetch("/art", { headers: fi });
-      assert.match(art.text, /Om'pu galleria\./);
-
-      const en = await fetch("/");
-      assert.match(en.text, /Drinks\. Music\. After dark\./);
-      assert.match(en.text, /The Room/);
-      const enDrinks = await fetch("/drinks");
-      assert.match(enDrinks.text, /Crafted\. No shortcuts\./);
+        const drinks = await fetch("/drinks", { headers });
+        assert.doesNotMatch(drinks.text, /Crafted\. No shortcuts\.|Kaikenlaisia juomia/);
+        const djs = await fetch("/djs", { headers });
+        assert.doesNotMatch(djs.text, /The sound of ompu\.|Ompun soundi\./);
+        const art = await fetch("/art", { headers });
+        assert.doesNotMatch(art.text, /Work exhibited|Om'pu galleria\./);
+      }
     } finally {
       fs.writeFileSync(sitePath, backup);
     }
+  });
+
+  it("shares a site text across languages when the other language is blank", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    try {
+      const site = JSON.parse(backup);
+
+      site.hero_tagline = "Only English";
+      site.hero_tagline_fi = "";
+      fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
+      assert.match((await fetch("/")).text, /Only English/);
+      assert.match((await fetch("/", { headers: fi })).text, /Only English/);
+
+      site.hero_tagline = "";
+      site.hero_tagline_fi = "Vain suomi";
+      fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
+      assert.match((await fetch("/")).text, /Vain suomi/);
+      assert.match((await fetch("/", { headers: fi })).text, /Vain suomi/);
+
+      site.hero_tagline = "English own";
+      site.hero_tagline_fi = "Suomi oma";
+      fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
+      const en = await fetch("/");
+      const finnish = await fetch("/", { headers: fi });
+      assert.match(en.text, /English own/);
+      assert.doesNotMatch(en.text, /Suomi oma/);
+      assert.match(finnish.text, /Suomi oma/);
+      assert.doesNotMatch(finnish.text, /English own/);
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("migrates legacy shared site values to both languages without rewriting data", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    try {
+      const legacy = JSON.parse(backup);
+      for (const key of Object.keys(legacy)) {
+        if (key.endsWith("_fi")) delete legacy[key];
+      }
+      legacy.hero_tagline = "Legacy shared tagline";
+      legacy.footer_address = "";
+      const raw = JSON.stringify(legacy, null, 2);
+      fs.writeFileSync(sitePath, raw);
+
+      const en = await fetch("/");
+      const finnish = await fetch("/", { headers: fi });
+      assert.match(en.text, /Legacy shared tagline/);
+      assert.match(finnish.text, /Legacy shared tagline/);
+      // Blank legacy shared values fall back to the bundled data/site.json texts
+      assert.match(en.text, /42 Vinyl Lane/);
+      assert.match(finnish.text, /Siltasaarenkatu 15/);
+      assert.equal(fs.readFileSync(sitePath, "utf-8"), raw, "GET must not rewrite legacy data");
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("renders record text per language with shared fallback", async () => {
+    const backup = fs.readFileSync(drinksPath, "utf-8");
+    try {
+      const drinks = JSON.parse(backup);
+      drinks[0] = {
+        ...drinks[0],
+        name: "Ompu Old Fashioned",
+        name_fi: "",
+        description: "Bourbon, bitters, orange twist, smoked",
+        description_fi: "Bourbon, bitters, appelsiininkuori, savustettu",
+      };
+      fs.writeFileSync(drinksPath, JSON.stringify(drinks, null, 2));
+
+      const en = await fetch("/drinks?tab=3");
+      assert.match(en.text, /Ompu Old Fashioned/);
+      assert.match(en.text, /Bourbon, bitters, orange twist, smoked/);
+      assert.doesNotMatch(en.text, /appelsiininkuori/);
+
+      const finnish = await fetch("/drinks?tab=3", { headers: fi });
+      assert.match(finnish.text, /Ompu Old Fashioned/, "blank FI name inherits EN");
+      assert.match(finnish.text, /appelsiininkuori/);
+    } finally {
+      fs.writeFileSync(drinksPath, backup);
+    }
+  });
+
+  it("serves admin-only chrome in English and keeps editable defaults out of code", async () => {
+    const login = await fetch("/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", cookie: "ompu_lang=fi" },
+      body: "password=" + TEST_PW,
+    });
+    const adminCookie = login.headers.get("set-cookie").split(";")[0] + "; ompu_lang=fi";
+    const res = await fetch("/admin/site", { headers: { cookie: adminCookie } });
+    assert.match(res.text, /<html lang="en">/);
+    assert.match(res.text, /Hero Text/);
   });
 
   it("leaves admin UI in English even with Finnish cookie", async () => {
@@ -1021,5 +1113,397 @@ describe("Admin Site texts", () => {
     assert.doesNotMatch(text, /The Room/);
     assert.doesNotMatch(text, /The Drinks/);
     fs.writeFileSync(sitePath, backup);
+  });
+});
+
+// --- Admin bilingual editing ---
+
+describe("Admin bilingual editing", () => {
+  let adminCookie;
+
+  function postForm(path, body) {
+    return fetch(path, {
+      method: "POST",
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        cookie: adminCookie,
+      },
+      body: new URLSearchParams(body).toString(),
+    });
+  }
+
+  before(async () => {
+    const res = await globalThis.fetch(baseURL + "/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: "password=" + TEST_PW,
+      redirect: "manual",
+    });
+    adminCookie = res.headers.get("set-cookie");
+  });
+
+  it("GET /admin/site renders per-field EN/FI toggles, hidden language inputs, status and section targets", async () => {
+    const { text } = await fetch("/admin/site", { headers: { cookie: adminCookie } });
+    assert.match(text, /data-lang-field/);
+    assert.match(text, /data-lang-btn="en"/);
+    assert.match(text, /data-lang-btn="fi"/);
+    assert.match(text, /name="hero_tagline"/);
+    assert.match(text, /name="hero_tagline_fi"/);
+    assert.match(text, /name="home_content_fi"/);
+    assert.match(text, /EN and FI set separately/);
+    assert.match(text, /hx-target="#site-hero"/);
+    assert.match(text, /hx-target="#site-home"/);
+    assert.match(text, /hx-target="#site-footer"/);
+    assert.match(text, /src="\/admin\.js"/);
+  });
+
+  it("saves hero texts for both languages and returns only that section with Saved", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    const before = JSON.parse(backup);
+    try {
+      const res = await postForm("/admin/site/texts", {
+        hero_tagline: "EN tagline",
+        hero_tagline_fi: "FI tagline",
+        hero_opening_hours: "EN hours",
+        hero_opening_hours_fi: "FI hours",
+      });
+      const { text: html } = await res;
+      assert.match(html, /id="site-hero"/);
+      assert.match(html, /Saved/);
+      assert.doesNotMatch(html, /<!DOCTYPE html>/);
+      assert.doesNotMatch(html, /id="site-footer"/);
+      assert.doesNotMatch(html, /id="site-home"/);
+
+      const saved = JSON.parse(fs.readFileSync(sitePath, "utf-8"));
+      assert.equal(saved.hero_tagline, "EN tagline");
+      assert.equal(saved.hero_tagline_fi, "FI tagline");
+      assert.equal(saved.hero_opening_hours, "EN hours");
+      assert.equal(saved.hero_opening_hours_fi, "FI hours");
+      assert.equal(saved.footer_address, before.footer_address);
+      assert.equal(saved.home_content, before.home_content);
+
+      const en = await fetch("/");
+      assert.match(en.text, /EN tagline/);
+      assert.match(en.text, /EN hours/);
+      assert.doesNotMatch(en.text, /FI tagline/);
+      const fi = await fetch("/", { headers: { cookie: "ompu_lang=fi" } });
+      assert.match(fi.text, /FI tagline/);
+      assert.match(fi.text, /FI hours/);
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("clears a language to inherit the other and preserves absent language fields", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    try {
+      const clearFi = await postForm("/admin/site/texts", {
+        hero_tagline: "English only",
+        hero_tagline_fi: "",
+        hero_opening_hours: "Hours",
+        hero_opening_hours_fi: "",
+      });
+      assert.match(clearFi.text, /Shared: FI inherits EN/);
+      let saved = JSON.parse(fs.readFileSync(sitePath, "utf-8"));
+      assert.equal(saved.hero_tagline_fi, "");
+      let fi = await fetch("/", { headers: { cookie: "ompu_lang=fi" } });
+      assert.match(fi.text, /English only/);
+
+      // Partial legacy post for EN leaves the stored FI value untouched
+      await postForm("/admin/site/texts", {
+        hero_tagline: "Changed EN",
+        hero_opening_hours: "Hours",
+      });
+      saved = JSON.parse(fs.readFileSync(sitePath, "utf-8"));
+      assert.equal(saved.hero_tagline, "Changed EN");
+      assert.equal(saved.hero_tagline_fi, "");
+
+      // Partial post for FI leaves EN untouched
+      await postForm("/admin/site/texts", {
+        hero_tagline_fi: "FI only",
+        hero_opening_hours_fi: "FI hours",
+      });
+      saved = JSON.parse(fs.readFileSync(sitePath, "utf-8"));
+      assert.equal(saved.hero_tagline, "Changed EN");
+      assert.equal(saved.hero_tagline_fi, "FI only");
+
+      // Clear EN only: EN inherits FI
+      const clearEn = await postForm("/admin/site/texts", {
+        hero_tagline: "",
+        hero_opening_hours: "",
+      });
+      assert.match(clearEn.text, /Shared: EN inherits FI/);
+      const en = await fetch("/");
+      assert.match(en.text, /FI only/);
+      saved = JSON.parse(fs.readFileSync(sitePath, "utf-8"));
+      assert.equal(saved.hero_tagline, "");
+      assert.equal(saved.hero_tagline_fi, "FI only");
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("saves footer and home sections independently with both languages", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    const before = JSON.parse(backup);
+    try {
+      const footerRes = await postForm("/admin/site/texts/footer", {
+        footer_hours: "New hours",
+        footer_hours_fi: "Uudet tunnit",
+        footer_address: "New address",
+        footer_address_fi: "Uusi osoite",
+        footer_rule: "New rule",
+        footer_rule_fi: "Uusi sääntö",
+        drinks_subtitle: "New drinks sub",
+        drinks_subtitle_fi: "Uusi juoma-alaotsikko",
+        djs_subtitle: "New DJs sub",
+        djs_subtitle_fi: "Uusi DJ-alaotsikko",
+        art_subtitle: "New art sub",
+        art_subtitle_fi: "Uusi taide-alaotsikko",
+      });
+      const footerHtml = footerRes.text;
+      assert.match(footerHtml, /id="site-footer"/);
+      assert.match(footerHtml, /Saved/);
+      assert.doesNotMatch(footerHtml, /id="site-hero"/);
+
+      let saved = JSON.parse(fs.readFileSync(sitePath, "utf-8"));
+      assert.equal(saved.footer_address, "New address");
+      assert.equal(saved.footer_address_fi, "Uusi osoite");
+      assert.equal(saved.hero_tagline, before.hero_tagline);
+      assert.equal(saved.home_content, before.home_content);
+
+      const homeRes = await postForm("/admin/site/home", {
+        home_content: "## EN Heading\nEnglish body.",
+        home_content_fi: "## FI Otsikko\nSuomalainen teksti.",
+      });
+      const homeHtml = homeRes.text;
+      assert.match(homeHtml, /id="site-home"/);
+      assert.match(homeHtml, /Saved/);
+      assert.doesNotMatch(homeHtml, /id="site-footer"/);
+
+      saved = JSON.parse(fs.readFileSync(sitePath, "utf-8"));
+      assert.equal(saved.footer_address, "New address");
+      assert.equal(saved.home_content, "## EN Heading\nEnglish body.");
+      assert.equal(saved.home_content_fi, "## FI Otsikko\nSuomalainen teksti.");
+
+      const enHome = await fetch("/");
+      assert.match(enHome.text, /EN Heading/);
+      assert.match(enHome.text, /New address/);
+      const fiHome = await fetch("/", { headers: { cookie: "ompu_lang=fi" } });
+      assert.match(fiHome.text, /FI Otsikko/);
+      assert.match(fiHome.text, /Suomalainen teksti/);
+      assert.match(fiHome.text, /Uusi osoite/);
+      const fiDrinks = await fetch("/drinks", { headers: { cookie: "ompu_lang=fi" } });
+      assert.match(fiDrinks.text, /Uusi juoma-alaotsikko/);
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("does not prefill code fallback defaults when stored values are blank", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    try {
+      const site = JSON.parse(backup);
+      for (const key of [
+        "hero_tagline",
+        "hero_opening_hours",
+        "home_content",
+        "footer_hours",
+        "footer_address",
+        "footer_rule",
+        "drinks_subtitle",
+        "djs_subtitle",
+        "art_subtitle",
+      ]) {
+        site[key] = "";
+        site[key + "_fi"] = "";
+      }
+      fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
+      const res = await fetch("/admin/site", { headers: { cookie: adminCookie } });
+      const text = res.text;
+      assert.match(text, /Both empty/);
+      assert.doesNotMatch(
+        text,
+        /Drinks\. Music\. After dark\.|The Room|42 Vinyl Lane|Crafted\. No shortcuts\.|The sound of ompu\.|Work exhibited/
+      );
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+});
+
+describe("Admin bilingual record fields", () => {
+  let adminCookie;
+
+  function postForm(path, body) {
+    return fetch(path, {
+      method: "POST",
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        cookie: adminCookie,
+      },
+      body: new URLSearchParams(body).toString(),
+    });
+  }
+
+  before(async () => {
+    const res = await globalThis.fetch(baseURL + "/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: "password=" + TEST_PW,
+      redirect: "manual",
+    });
+    adminCookie = res.headers.get("set-cookie");
+  });
+
+  it("renders language toggles and sharing status on record edit forms", async () => {
+    for (const url of [
+      "/admin/drinks/edit/1",
+      "/admin/djs/edit/1",
+      "/admin/art/edit/1",
+      "/admin/artists/edit/1",
+    ]) {
+      const res = await fetch(url, { headers: { cookie: adminCookie } });
+      const text = res.text;
+      assert.match(text, /data-lang-field/, url);
+      assert.match(text, /data-lang-btn="en"/, url);
+      assert.match(text, /data-lang-btn="fi"/, url);
+      assert.match(text, /lang-status/, url);
+      assert.match(text, /Shared: FI inherits EN/, url);
+    }
+  });
+
+  it("saves drink name and description per language, inherits on blank, and clears on empty", async () => {
+    const backup = fs.readFileSync(drinksPath, "utf-8");
+    try {
+      const addRes = await postForm("/admin/drinks", {
+        id: "0",
+        name: "Bilingual Drink",
+        name_fi: "Kaksikielinen juoma",
+        description: "English description",
+        description_fi: "Suomalainen kuvaus",
+        category: "cocktails",
+        price: "11",
+      });
+      const addHtml = addRes.text;
+      assert.match(addHtml, /Bilingual Drink/);
+      assert.match(addHtml, /class="lang-badge"/);
+
+      const drinks = JSON.parse(fs.readFileSync(drinksPath, "utf-8"));
+      const created = drinks.find((d) => d.name === "Bilingual Drink");
+      assert.ok(created);
+      assert.equal(created.name_fi, "Kaksikielinen juoma");
+
+      const en = await fetch("/drinks?tab=3");
+      assert.match(en.text, /Bilingual Drink/);
+      assert.match(en.text, /English description/);
+      assert.doesNotMatch(en.text, /Kaksikielinen juoma/);
+      const fi = await fetch("/drinks?tab=3", { headers: { cookie: "ompu_lang=fi" } });
+      assert.match(fi.text, /Kaksikielinen juoma/);
+      assert.match(fi.text, /Suomalainen kuvaus/);
+
+      const editForm = await fetch("/admin/drinks/edit/" + created.id, { headers: { cookie: adminCookie } });
+      assert.match(editForm.text, /EN and FI set separately/);
+
+      // Clear FI -> FI inherits EN
+      await postForm("/admin/drinks", {
+        id: String(created.id),
+        name: "Bilingual Drink Updated",
+        name_fi: "",
+        description: "English description updated",
+        description_fi: "",
+        category: "cocktails",
+        price: "11",
+      });
+      const fiInherited = await fetch("/drinks?tab=3", { headers: { cookie: "ompu_lang=fi" } });
+      assert.match(fiInherited.text, /Bilingual Drink Updated/);
+      assert.match(fiInherited.text, /English description updated/);
+      assert.doesNotMatch(fiInherited.text, /Kaksikielinen/);
+
+      // Clear EN -> EN inherits FI
+      await postForm("/admin/drinks", {
+        id: String(created.id),
+        name: "",
+        name_fi: "Vain suomi nimi",
+        description: "",
+        description_fi: "Vain suomi kuvaus",
+        category: "cocktails",
+        price: "11",
+      });
+      const enInherited = await fetch("/drinks?tab=3");
+      assert.match(enInherited.text, /Vain suomi nimi/);
+      assert.match(enInherited.text, /Vain suomi kuvaus/);
+
+      await globalThis.fetch(baseURL + "/admin/drinks/" + created.id, {
+        method: "DELETE",
+        headers: { cookie: adminCookie },
+      });
+    } finally {
+      fs.writeFileSync(drinksPath, backup);
+    }
+  });
+
+  it("saves bilingual DJs, artists and artworks", async () => {
+    const djsBackup = fs.readFileSync(djsPath, "utf-8");
+    const artistsBackup = fs.readFileSync(artistsPath, "utf-8");
+    const artworksBackup = fs.readFileSync(artworksPath, "utf-8");
+    try {
+      await postForm("/admin/djs", {
+        id: "0",
+        name: "Bilingual DJ",
+        name_fi: "Kaksikielinen DJ",
+        genre: "House",
+        genre_fi: "Talo",
+        date: "20/06/2027",
+        time: "22:00",
+        bio: "English bio",
+        bio_fi: "Suomalainen bio",
+      });
+      const djs = JSON.parse(fs.readFileSync(djsPath, "utf-8"));
+      const dj = djs.find((d) => d.name === "Bilingual DJ");
+      assert.ok(dj);
+      assert.equal(dj.genre_fi, "Talo");
+      const djsFi = await fetch("/djs", { headers: { cookie: "ompu_lang=fi" } });
+      assert.match(djsFi.text, /Kaksikielinen DJ/);
+      assert.match(djsFi.text, /Suomalainen bio/);
+
+      await postForm("/admin/artists", {
+        id: "0",
+        name: "Bilingual Artist",
+        name_fi: "Kaksikielinen taiteilija",
+        bio: "Artist bio",
+        bio_fi: "Taiteilijan bio",
+      });
+      let artists = JSON.parse(fs.readFileSync(artistsPath, "utf-8"));
+      const artist = artists.find((a) => a.name === "Bilingual Artist");
+      assert.ok(artist);
+      assert.equal(artist.bio_fi, "Taiteilijan bio");
+
+      await postForm("/admin/art", {
+        id: "0",
+        name: "Bilingual Artwork",
+        name_fi: "Kaksikielinen teos",
+        description: "Artwork description",
+        description_fi: "Teoksen kuvaus",
+      });
+      const artworks = JSON.parse(fs.readFileSync(artworksPath, "utf-8"));
+      const artwork = artworks.find((a) => a.name === "Bilingual Artwork");
+      assert.ok(artwork);
+      assert.equal(artwork.description_fi, "Teoksen kuvaus");
+
+      const artFi = await fetch("/art", { headers: { cookie: "ompu_lang=fi" } });
+      assert.match(artFi.text, /Kaksikielinen taiteilija/);
+      assert.match(artFi.text, /Taiteilijan bio/);
+      assert.match(artFi.text, /Kaksikielinen teos/);
+      assert.match(artFi.text, /Teoksen kuvaus/);
+
+      await globalThis.fetch(baseURL + "/admin/djs/" + dj.id, { method: "DELETE", headers: { cookie: adminCookie } });
+      await globalThis.fetch(baseURL + "/admin/artists/" + artist.id, { method: "DELETE", headers: { cookie: adminCookie } });
+      await globalThis.fetch(baseURL + "/admin/art/" + artwork.id, { method: "DELETE", headers: { cookie: adminCookie } });
+    } finally {
+      fs.writeFileSync(djsPath, djsBackup);
+      fs.writeFileSync(artistsPath, artistsBackup);
+      fs.writeFileSync(artworksPath, artworksBackup);
+    }
   });
 });

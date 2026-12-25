@@ -146,6 +146,83 @@ function measure() {
       linkLetterSpacing: parseFloat(lcs.letterSpacing),
     });
   }
+  await loadSrc('/admin/site');
+  result.adminSite = [];
+  for (const [w, h] of sizes) {
+    f.style.width = w + 'px';
+    f.style.height = h + 'px';
+    await sleep(30);
+    const d = f.contentDocument;
+    const vw = d.documentElement.clientWidth;
+    const toggles = [...d.querySelectorAll('.lang-btn')];
+    const boxes = toggles.map((el) => el.getBoundingClientRect());
+    const overflow = [...d.querySelectorAll('main, .lang-field, .lang-field-head, .lang-toggle, .lang-box')]
+      .filter((el) => {
+        const b = el.getBoundingClientRect();
+        return b.left < -0.5 || b.right > vw + 0.5;
+      }).length;
+    result.adminSite.push({
+      vw,
+      docSW: d.documentElement.scrollWidth,
+      toggleCount: toggles.length,
+      toggleMinH: Math.min(...boxes.map((b) => b.height)),
+      toggleMinW: Math.min(...boxes.map((b) => b.width)),
+      overflow,
+    });
+  }
+  await sleep(50);
+  {
+    const d = f.contentDocument;
+    const field = d.querySelector('[data-lang-field]');
+    const enHidden = field.querySelector('[data-lang-hidden="en"]');
+    const fiHidden = field.querySelector('[data-lang-hidden="fi"]');
+    const box = field.querySelector('[data-lang-box]');
+    const status = field.querySelector('[data-lang-status]');
+    const btns = [...field.querySelectorAll('[data-lang-btn]')];
+    const enValue = box.value;
+    btns.find((b) => b.dataset.langBtn === 'fi').click();
+    const fiValue = box.value;
+    box.value = '';
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    const clearedStatus = status.textContent;
+    const clearedPlaceholder = box.placeholder;
+    box.value = 'Uusi fi';
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    const fiHiddenAfter = fiHidden.value;
+    const typedStatus = status.textContent;
+    btns.find((b) => b.dataset.langBtn === 'en').click();
+    result.adminToggle = {
+      enValue,
+      fiValue,
+      clearedStatus,
+      clearedPlaceholder,
+      fiHiddenAfter,
+      typedStatus,
+      enAfter: box.value,
+      enHidden: enHidden.value,
+    };
+  }
+  await loadSrc('/admin/drinks/edit/1');
+  result.adminEdit = [];
+  for (const [w, h] of sizes) {
+    f.style.width = w + 'px';
+    f.style.height = h + 'px';
+    await sleep(30);
+    const d = f.contentDocument;
+    const vw = d.documentElement.clientWidth;
+    const toggles = [...d.querySelectorAll('.lang-btn')];
+    const overflow = [...d.querySelectorAll('.admin-row-edit, .lang-field, .lang-box')]
+      .filter((el) => {
+        const b = el.getBoundingClientRect();
+        return b.left < -0.5 || b.right > vw + 0.5;
+      }).length;
+    result.adminEdit.push({
+      vw,
+      docSW: d.documentElement.scrollWidth,
+      toggleCount: toggles.length,
+      overflow,
+    });
+  }
   document.getElementById('out').textContent = JSON.stringify(result);
 })().catch((e) => {
   document.getElementById('out').textContent = 'ERR:' + e.message;
@@ -259,6 +336,40 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
       for (const key of ["paddingLeft", "paddingRight", "paddingTop", "gap", "linkFont", "linkPadTop", "linkPadLeft", "linkMarginLeft", "linkLetterSpacing"]) {
         assert.ok(Math.abs(a[key] - reference[key]) < 0.01, `admin @ ${width}px: ${key} ${a[key]} !== desktop ${reference[key]}`);
       }
+    }
+  });
+
+  it("toggles languages in the same text box and updates inherited status live", async () => {
+    const result = await measureLayout();
+    const t = result.adminToggle;
+    assert.equal(t.enValue, "Drinks. Music. After dark.");
+    assert.equal(t.fiValue, "Juomat. Musiikki. Taide.");
+    assert.equal(t.clearedStatus, "Shared: FI inherits EN");
+    assert.match(t.clearedPlaceholder, /^Inherits English: Drinks\. Music\. After dark\./);
+    assert.equal(t.fiHiddenAfter, "Uusi fi");
+    assert.equal(t.typedStatus, "EN and FI set separately");
+    assert.equal(t.enAfter, "Drinks. Music. After dark.");
+    assert.equal(t.enHidden, "Drinks. Music. After dark.");
+  });
+
+  it("keeps bilingual admin forms within mobile viewports without overflow", async () => {
+    const result = await measureLayout();
+    for (const [index, width] of WIDTHS.entries()) {
+      const site = result.adminSite[index];
+      const label = `admin site @ ${width}px`;
+      assert.equal(site.vw, width, `${label}: viewport width`);
+      assert.equal(site.docSW, width, `${label}: no horizontal overflow`);
+      assert.equal(site.overflow, 0, `${label}: controls within viewport`);
+      assert.equal(site.toggleCount, 18, `${label}: EN/FI toggles for 9 site fields`);
+      assert.ok(site.toggleMinH >= 28, `${label}: toggle touch height ${site.toggleMinH}`);
+      assert.ok(site.toggleMinW >= 32, `${label}: toggle touch width ${site.toggleMinW}`);
+
+      const edit = result.adminEdit[index];
+      const editLabel = `admin drink edit @ ${width}px`;
+      assert.equal(edit.vw, width, `${editLabel}: viewport width`);
+      assert.equal(edit.docSW, width, `${editLabel}: no horizontal overflow`);
+      assert.equal(edit.overflow, 0, `${editLabel}: controls within viewport`);
+      assert.equal(edit.toggleCount, 4, `${editLabel}: EN/FI toggles for name and description`);
     }
   });
 });

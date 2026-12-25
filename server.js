@@ -100,33 +100,6 @@ function asyncHandler(fn) {
   return (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 }
 
-const DEFAULT_HOME_CONTENT = `## The Room
-om'pu lives behind the old record shop on Vinyl Lane — you won't find a sign, just a warm orange glow spilling from under a heavy door. Step inside and the city disappears. Low ceilings, exposed brick, a wall of vinyl sleeves behind the bar. The sound system wasn't chosen — it was built. Warm, weighty, the kind that makes you feel bass in your chest before you hear it.
-
-The bar itself is a single slab of blackened oak. Behind it, shelves climb to the ceiling — bottles backlit in amber. No TVs. No fruit machines. No neon signs screaming for attention. Just a room that knows exactly what it is and doesn't need to explain itself.
-
-## The Drinks
-Every cocktail on the menu was built in this room, for this room. No borrowed recipes, no crowd-pleasing sugar bombs. The Old Fashioned is smoked with hickory. The Margarita runs black from activated charcoal. The Sour changes with the season — whatever fruit is worth using that week.
-
-Beer comes from breweries within fifty kilometres. Wine is natural, funky, alive — poured by people who can tell you the grower's name. If you want a vodka soda you can have one, but nobody's going to pretend it's a good idea.
-
-[See the full menu →](/drinks)
-
-## The Sound
-Music here isn't background — it's half the reason people come. Thursdays lean deep and hypnotic. Fridays stretch from funk to Afrobeat to whatever the selector pulled from a crate that afternoon. Saturdays go late — minimal, dub, the kind of techno that feels like a pulse rather than a song.
-
-All vinyl. No laptops. No playlists. Every DJ who plays here knows the room — knows how the sound fills the low corners, knows when to let the track breathe and when to push. Some nights you'll hear records that haven't been pressed since 1978. Some nights you'll hear things you can't find anywhere.
-
-[See who's playing →](/djs)
-
-## The Rules
-<strong>30+ only.</strong> Not a gimmick — just the kind of room we want. No ID, no entry. <strong>No photography.</strong> What happens here stays in the low light. <strong>No large groups.</strong> Four people max; six if you book ahead. <strong>No shouting across the bar.</strong> You're three feet from the bartender — use your voice.
-
-## Find Us
-42 Vinyl Lane — walk past the record shop, turn left at the courtyard, look for the orange light under the door. Knock twice.
-
-Thursday to Saturday, 20:00 until late. No reservations except for groups of four to six — email room@ompu.bar at least 48 hours ahead.`;
-
 function renderHomeContent(content) {
   const lines = content.split("\n");
   let html = "";
@@ -173,15 +146,6 @@ function renderParagraph(text) {
   return `  <p class="section-text">${text}</p>\n`;
 }
 
-const DEFAULT_HOME_CONTENT_FI = `## Om'pu
-Me OM'PU olemme baari, joka on toiminut Kallion sydämessä yli 30 vuotta – aivan kirkon juurella Siltasaarenkadulla. Meissä yhdistyvät musiikki, taide ja hauskuus. DJ-settejä torstaista sunnuntaihin ja muutenkin letkeillä viboilla. Om'pussa on myös taidegalleria, jonka näyttelyt vaihtuvat joka kuukausi. Baarista löytyy myös flipperi sekä monia lautapelejä. Hassuttelu tiistaisin: juomat koko päivän ja illan häppärihinnoilla (III/IV/kossuvissy 5,5 €). Takahuonetta voi varata, jos haluaa bilettää baarissa frendien kanssa.
-
-## Bingot
-Supersuositut bingot tiistaisin klo 17 ja sunnuntaisin klo 13. Juontajina jo legendaariset Hilu, Silja ja Mikko.
-
-## Yhteystiedot
-Ompunniko@gmail.com | 0975356968 | www.facebook.com/ompu.bar | Instagram: barompu`;
-
 const STRINGS = {
   en: {
     "nav.drinks": "Drinks",
@@ -191,10 +155,7 @@ const STRINGS = {
     "lang.en": "English",
     "lang.fi": "Finnish",
     "home.title": "Home",
-    "home.tagline": "Drinks. Music. After dark.",
-    "home.hours": "THU–SAT 20:00–02:00",
     "drinks.title": "Drinks",
-    "drinks.subtitle": "Crafted. No shortcuts.",
     "drinks.tab.beerCiderOthers": "Beer, Cider &amp; Others",
     "drinks.tab.wine": "Wine",
     "drinks.tab.spirits": "Hard Spirits",
@@ -207,18 +168,13 @@ const STRINGS = {
     "drink.category.cocktails": "Cocktails",
     "djs.title": "DJs",
     "djs.heading": "Lineup",
-    "djs.subtitle": "The sound of ompu.",
     "djs.upcoming": "Upcoming",
     "djs.empty": "No upcoming sets. Check back soon.",
     "djs.past": "Past Sets",
     "art.title": "Art",
-    "art.subtitle": "Work exhibited inside the room. Rotating monthly.",
     "art.artists": "Artists",
     "art.artworks": "Artworks",
     "art.empty": "No artworks yet.",
-    "footer.hours": "Thu–Sat 20:00–02:00",
-    "footer.address": "42 Vinyl Lane",
-    "footer.rule": "30+ only",
   },
   fi: {
     "nav.drinks": "Juomat",
@@ -228,10 +184,7 @@ const STRINGS = {
     "lang.en": "englanti",
     "lang.fi": "suomi",
     "home.title": "Etusivu",
-    "home.tagline": "Juomat. Musiikki. Taide.",
-    "home.hours": "Ma–To 12–02, Pe 12–03, La 11–03, Su 11–02",
     "drinks.title": "Juomat",
-    "drinks.subtitle": "Kaikenlaisia juomia. Hanassa on Olvia, Sandelsia ja Westonsia.",
     "drinks.tab.beerCiderOthers": "Olut, siideri ja muut",
     "drinks.tab.wine": "Viini",
     "drinks.tab.spirits": "Väkevät viinat",
@@ -244,18 +197,13 @@ const STRINGS = {
     "drink.category.cocktails": "Cocktailit",
     "djs.title": "DJ:t",
     "djs.heading": "Ohjelma",
-    "djs.subtitle": "Ompun soundi.",
     "djs.upcoming": "Tulossa",
     "djs.empty": "Ei tulevia settejä. Tarkista myöhemmin uudelleen.",
     "djs.past": "Menneet setit",
     "art.title": "Taide",
-    "art.subtitle": "Om'pu galleria.",
     "art.artists": "Taiteilijat",
     "art.artworks": "Teokset",
     "art.empty": "Ei teoksia vielä.",
-    "footer.hours": "Ma–To 12–02, Pe 12–03, La 11–03, Su 11–02",
-    "footer.address": "Siltasaarenkatu 15",
-    "footer.rule": "Vain 18+",
   },
 };
 
@@ -265,10 +213,6 @@ function getLang(req) {
 
 function translate(lang, key, fallback) {
   return (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || fallback || key;
-}
-
-function defaultHomeContent(lang) {
-  return lang === "fi" ? DEFAULT_HOME_CONTENT_FI : DEFAULT_HOME_CONTENT;
 }
 
 // --- Data helpers ---
@@ -335,6 +279,59 @@ function loadSite() {
 }
 function saveSite(data) {
   return saveData("site", data);
+}
+
+// Bundled data/site.json is the seed/default source (never hardcoded in code).
+const SITE_SEED = readLocalData("site");
+
+function hasText(value) {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+function resolveTextField(item, field, lang, seed) {
+  const fiKey = field + "_fi";
+  if (!Object.prototype.hasOwnProperty.call(item, fiKey)) {
+    const shared = hasText(item[field]) ? item[field] : "";
+    if (shared) return shared;
+    return seed ? resolveTextField(seed, field, lang, null) : "";
+  }
+  const en = hasText(item[field]) ? item[field] : "";
+  const fi = hasText(item[fiKey]) ? item[fiKey] : "";
+  return lang === "fi" ? (fi || en || "") : (en || fi || "");
+}
+
+function siteText(site, field, lang) {
+  return resolveTextField(site, field, lang, SITE_SEED);
+}
+
+function localizedText(item, field, lang) {
+  return resolveTextField(item, field, lang, null);
+}
+
+function editTextField(item, field, lang, seed) {
+  const fiKey = field + "_fi";
+  if (Object.prototype.hasOwnProperty.call(item, fiKey)) {
+    const raw = item[lang === "fi" ? fiKey : field];
+    return typeof raw === "string" ? raw : "";
+  }
+  const shared = hasText(item[field]) ? item[field] : "";
+  if (shared) return lang === "en" ? shared : "";
+  if (seed) {
+    if (Object.prototype.hasOwnProperty.call(seed, fiKey)) {
+      const raw = seed[lang === "fi" ? fiKey : field];
+      return typeof raw === "string" ? raw : "";
+    }
+    if (lang === "en" && typeof seed[field] === "string") return seed[field];
+  }
+  return "";
+}
+
+function saveTextField(item, field, body) {
+  const fiKey = field + "_fi";
+  const hasEn = Object.prototype.hasOwnProperty.call(body, field);
+  const hasFi = Object.prototype.hasOwnProperty.call(body, fiKey);
+  if (hasEn) item[field] = (body[field] || "").trim();
+  if (hasFi) item[fiKey] = (body[fiKey] || "").trim();
 }
 
 function nextId(list) {
@@ -460,9 +457,9 @@ function langSwitcher(lang, next) {
 function layout(title, body, opts = {}) {
   const lang = opts.lang === "fi" ? "fi" : "en";
   const tr = (key) => translate(lang, key);
-  const footerHours = opts.footerHours || tr("footer.hours");
-  const footerAddress = opts.footerAddress || tr("footer.address");
-  const footerRule = opts.footerRule || tr("footer.rule");
+  const footerHours = opts.footerHours || "";
+  const footerAddress = opts.footerAddress || "";
+  const footerRule = opts.footerRule || "";
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -535,10 +532,10 @@ app.get("/", asyncHandler(async (req, res) => {
   const lang = getLang(req);
   const tr = (key) => translate(lang, key);
   const site = await loadSite();
-  const tagline = site.hero_tagline || tr("home.tagline");
-  const hoursText = site.hero_opening_hours || tr("home.hours");
+  const tagline = siteText(site, "hero_tagline", lang);
+  const hoursText = siteText(site, "hero_opening_hours", lang);
   const hoursLines = hoursText.split("\n").map(l => l.trim()).filter(Boolean);
-  const bodyContent = renderHomeContent(site.home_content || defaultHomeContent(lang));
+  const bodyContent = renderHomeContent(siteText(site, "home_content", lang));
   res.send(
     layout(
       tr("home.title"),
@@ -553,7 +550,7 @@ app.get("/", asyncHandler(async (req, res) => {
 </div>
 
 ${bodyContent}`,
-      { lang, next: req.originalUrl, footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
+      { lang, next: req.originalUrl, footerHours: siteText(site, "footer_hours", lang), footerAddress: siteText(site, "footer_address", lang), footerRule: siteText(site, "footer_rule", lang) }
     )
   );
 }));
@@ -586,7 +583,7 @@ app.get("/drinks", asyncHandler(async (req, res) => {
       `
 <div class="page-header">
   <h1 class="page-title">${tr("drinks.title")}</h1>
-  <p class="page-subtitle">${site.drinks_subtitle || tr("drinks.subtitle")}</p>
+  <p class="page-subtitle">${siteText(site, "drinks_subtitle", lang)}</p>
 </div>
 <div class="tabs" role="tablist">
   ${visible
@@ -607,7 +604,7 @@ app.get("/drinks", asyncHandler(async (req, res) => {
 <div id="drink-list">
   ${groupedDrinkCards(filtered, activeTab.cats, lang)}
 </div>`,
-      { lang, active: "drinks", next: req.originalUrl, subtitle: site.drinks_subtitle, footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
+      { lang, active: "drinks", next: req.originalUrl, footerHours: siteText(site, "footer_hours", lang), footerAddress: siteText(site, "footer_address", lang), footerRule: siteText(site, "footer_rule", lang) }
     )
   );
 }));
@@ -621,19 +618,19 @@ function groupedDrinkCards(drinks, cats, lang) {
       return `
 <div class="drink-group">
   <h3 class="drink-group-title">${label}</h3>
-  ${items.map(drinkCard).join("\n  ")}
+  ${items.map((d) => drinkCard(d, lang)).join("\n  ")}
 </div>`;
     })
     .join("\n");
 }
 
-function drinkCard(d) {
+function drinkCard(d, lang) {
   return `
 <div class="drink-item reveal">
   ${d.image ? `<img src="/images/${d.image}" class="drink-photo">` : ""}
-  <h3 class="drink-name">${d.name}</h3>
+  <h3 class="drink-name">${localizedText(d, "name", lang)}</h3>
   ${d.price != null ? `<span class="drink-price" data-price="${d.price}">€${formatPrice(d.price)}</span>` : ""}
-  <p class="drink-desc">${d.description}</p>
+  <p class="drink-desc">${localizedText(d, "description", lang)}</p>
 </div>`;
 }
 
@@ -657,7 +654,7 @@ app.get("/djs", asyncHandler(async (req, res) => {
       `
 <div class="page-header">
   <h1 class="page-title">${tr("djs.heading")}</h1>
-  <p class="page-subtitle">${site.djs_subtitle || tr("djs.subtitle")}</p>
+  <p class="page-subtitle">${siteText(site, "djs_subtitle", lang)}</p>
 </div>
 <section class="section">
   <h2 class="section-title">${tr("djs.upcoming")}</h2>
@@ -681,7 +678,7 @@ ${
     : ""
 }`
     ,
-    { lang, active: "djs", next: req.originalUrl, subtitle: site.djs_subtitle, footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
+    { lang, active: "djs", next: req.originalUrl, footerHours: siteText(site, "footer_hours", lang), footerAddress: siteText(site, "footer_address", lang), footerRule: siteText(site, "footer_rule", lang) }
     )
   );
 }));
@@ -696,10 +693,10 @@ function djRow(d, lang) {
     <span class="dj-time">${d.time}</span>
   </div>
   <div class="dj-info">
-    <h3 class="dj-name">${d.name}</h3>
-    <span class="tag">${d.genre}</span>
+    <h3 class="dj-name">${localizedText(d, "name", lang)}</h3>
+    <span class="tag">${localizedText(d, "genre", lang)}</span>
   </div>
-  <p class="dj-bio">${d.bio}</p>
+  <p class="dj-bio">${localizedText(d, "bio", lang)}</p>
 </div>`;
 }
 
@@ -715,19 +712,19 @@ app.get("/art", asyncHandler(async (req, res) => {
       `
 <div class="page-header">
   <h1 class="page-title">${tr("art.title")}</h1>
-  <p class="page-subtitle">${site.art_subtitle || tr("art.subtitle")}</p>
+  <p class="page-subtitle">${siteText(site, "art_subtitle", lang)}</p>
 </div>
 ${artists.length ? artistsSection(artists, lang) : ""}
 <section class="section reveal">
   <h2 class="section-title">${tr("art.artworks")}</h2>
   <div class="artwork-list">
 ${artworks.length
-  ? artworks.map(artworkCard).join("\n")
+  ? artworks.map((a) => artworkCard(a, lang)).join("\n")
   : `<p class="empty">${tr("art.empty")}</p>`}
   </div>
 </section>`
     ,
-    { lang, active: "art", next: req.originalUrl, subtitle: site.art_subtitle, footerHours: site.footer_hours, footerAddress: site.footer_address, footerRule: site.footer_rule }
+    { lang, active: "art", next: req.originalUrl, footerHours: siteText(site, "footer_hours", lang), footerAddress: siteText(site, "footer_address", lang), footerRule: siteText(site, "footer_rule", lang) }
     )
   );
 }));
@@ -737,26 +734,26 @@ function artistsSection(artists, lang) {
 <section class="section reveal">
   <h2 class="section-title">${translate(lang, "art.artists")}</h2>
   <div class="artist-list">
-    ${artists.map(artistCard).join("\n  ")}
+    ${artists.map((a) => artistCard(a, lang)).join("\n  ")}
   </div>
 </section>`;
 }
 
-function artistCard(a) {
+function artistCard(a, lang) {
   return `
 <div class="artist-item reveal">
   ${a.image ? `<img src="/images/${a.image}" class="artist-photo" loading="lazy">` : ""}
-  <h3 class="artist-name">${a.name}</h3>
-  <p class="artist-bio">${a.bio}</p>
+  <h3 class="artist-name">${localizedText(a, "name", lang)}</h3>
+  <p class="artist-bio">${localizedText(a, "bio", lang)}</p>
 </div>`;
 }
 
-function artworkCard(a) {
+function artworkCard(a, lang) {
   return `
 <div class="artwork-item reveal">
   ${a.image ? `<img src="/images/${a.image}" class="artwork-photo" loading="lazy">` : ""}
-  <h3 class="artwork-name">${a.name}</h3>
-  <p class="artwork-desc">${a.description}</p>
+  <h3 class="artwork-name">${localizedText(a, "name", lang)}</h3>
+  <p class="artwork-desc">${localizedText(a, "description", lang)}</p>
 </div>`;
 }
 
@@ -794,6 +791,7 @@ function adminLayout(title, body, role) {
   <title>${title} — ompu admin</title>
   <link rel="stylesheet" href="/style.css">
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script src="/admin.js" defer></script>
 </head>
 <body>
   <nav class="nav admin-nav">
@@ -807,6 +805,72 @@ ${indent(body, 4)}
   </main>
 </body>
 </html>`;
+}
+
+function fieldLangStatus(en, fi) {
+  const enSet = hasText(en);
+  const fiSet = hasText(fi);
+  if (enSet && fiSet) return "EN and FI set separately";
+  if (enSet) return "Shared: FI inherits EN";
+  if (fiSet) return "Shared: EN inherits FI";
+  return "Both empty";
+}
+
+function fieldLangPlaceholder(en, fi, lang, fallback) {
+  const other = lang === "fi" ? en : fi;
+  if (hasText(other)) {
+    const s = other.trim().replace(/\s+/g, " ");
+    const snippet = s.length > 60 ? s.slice(0, 60) + "…" : s;
+    return `Inherits ${lang === "fi" ? "English" : "Finnish"}: ${snippet}`;
+  }
+  return fallback || "";
+}
+
+let langFieldSeq = 0;
+
+function textFieldHtml(opts) {
+  const name = opts.name;
+  const label = opts.label || name;
+  const en = opts.valueEn || "";
+  const fi = opts.valueFi || "";
+  const multiline = !!opts.multiline;
+  const rows = opts.rows || 3;
+  const style = opts.style || "";
+  const inputClass = opts.inputClass || "input";
+  const placeholderEn = opts.placeholderEn || "";
+  const placeholderFi = opts.placeholderFi || "";
+  const phEn = fieldLangPlaceholder(en, fi, "en", placeholderEn);
+  const phFi = fieldLangPlaceholder(en, fi, "fi", placeholderFi);
+  const id = "lf-" + name + "-" + (++langFieldSeq);
+  const boxAttrs = `id="${id}" class="${inputClass} lang-box" data-lang-box style="${escapeHtml(style)}"`;
+  const visible = multiline
+    ? `<textarea ${boxAttrs} rows="${rows}" placeholder="${escapeHtml(phEn)}" aria-label="${escapeHtml(label + " English")}">${escapeHtml(en)}</textarea>`
+    : `<input type="text" ${boxAttrs} value="${escapeHtml(en)}" placeholder="${escapeHtml(phEn)}" aria-label="${escapeHtml(label + " English")}">`;
+  return `
+<div class="lang-field" data-lang-field data-active="en"
+     data-placeholder-en="${escapeHtml(placeholderEn)}" data-placeholder-fi="${escapeHtml(placeholderFi)}">
+  <input type="hidden" name="${escapeHtml(name)}" value="${escapeHtml(en)}" data-lang-hidden="en">
+  <input type="hidden" name="${escapeHtml(name)}_fi" value="${escapeHtml(fi)}" data-lang-hidden="fi">
+  <div class="lang-field-head">
+    <label class="lang-field-label" for="${id}">${escapeHtml(label)}</label>
+    <div class="lang-toggle" role="group" aria-label="${escapeHtml(label + " language")}">
+      <button type="button" class="lang-btn active" data-lang-btn="en" aria-pressed="true">EN</button>
+      <button type="button" class="lang-btn" data-lang-btn="fi" aria-pressed="false">FI</button>
+    </div>
+  </div>
+  ${visible}
+  <div class="lang-status" data-lang-status aria-live="polite">${escapeHtml(fieldLangStatus(en, fi))}</div>
+</div>`;
+}
+
+function formTextFieldsHtml(specs) {
+  return specs.map((spec) => textFieldHtml(spec)).join("\n");
+}
+
+function fiBadge(item, fields) {
+  return fields.some((field) => hasText(item[field + "_fi"]))
+    ? ` <span class="lang-badge" title="Has Finnish text">FI</span>`
+    : "";
 }
 
 app.get("/admin", (_req, res) => {
@@ -866,41 +930,57 @@ app.post("/admin/logout", (req, res) => {
 
 // --- Site settings ---
 
-function sitePageBody(site) {
-  const currentContent = site.home_content || DEFAULT_HOME_CONTENT;
+function savedMarkHtml(saved) {
+  return saved ? ` <span class="saved-msg" role="status" aria-live="polite">Saved</span>` : "";
+}
+
+function siteTextFieldsHtml(site, fields) {
+  return formTextFieldsHtml(
+    fields.map((f) => ({
+      ...f,
+      valueEn: editTextField(site, f.name, "en", SITE_SEED),
+      valueFi: editTextField(site, f.name, "fi", SITE_SEED),
+    }))
+  );
+}
+
+function siteHeroImageSection(site, saved) {
   return `
-<h1 class="page-title">Site</h1>
-<div class="admin-add-form">
-  <h2>Hero Image</h2>
+<div class="admin-add-form" id="site-hero-image">
+  <h2>Hero Image${savedMarkHtml(saved)}</h2>
   ${site.hero_image ? `<p class="muted" style="margin-bottom:1rem"><img src="/images/${site.hero_image}" class="site-thumb"></p>` : ""}
-  <form hx-post="/admin/site" hx-encoding="multipart/form-data" hx-target="body" hx-swap="innerHTML">
+  <form hx-post="/admin/site" hx-encoding="multipart/form-data" hx-target="#site-hero-image" hx-swap="outerHTML">
     <input type="file" name="image" accept="image/*" class="input">
     <button class="btn">Upload</button>
   </form>
   ${site.hero_image ? `
-  <form hx-post="/admin/site/remove-hero" hx-target="body" hx-swap="innerHTML" style="margin-top:0.5rem">
+  <form hx-post="/admin/site/remove-hero" hx-target="#site-hero-image" hx-swap="outerHTML" style="margin-top:0.5rem">
     <button class="btn btn-danger btn-sm">Remove</button>
   </form>` : ""}
-</div>
-<div class="admin-add-form">
+</div>`;
+}
+
+function siteHeroSection(site, saved) {
+  return `
+<div class="admin-add-form" id="site-hero">
   <h2>Hero Text</h2>
-  <form hx-post="/admin/site/texts" hx-target="body" hx-swap="innerHTML">
-    <div style="display:flex;flex-direction:column;gap:1rem;width:100%;max-width:420px">
-      <div>
-        <label class="muted" style="font-size:0.75rem;display:block;margin-bottom:0.3rem">Tagline</label>
-        <input type="text" name="hero_tagline" value="${escapeHtml(site.hero_tagline || "Drinks. Music. After dark.")}" class="input" style="width:100%">
-      </div>
-      <div>
-        <label class="muted" style="font-size:0.75rem;display:block;margin-bottom:0.3rem">Opening Hours (one per line)</label>
-        <textarea name="hero_opening_hours" rows="3" class="input" style="width:100%;resize:vertical">${escapeHtml(site.hero_opening_hours || "THU–SAT 20:00–02:00")}</textarea>
-      </div>
-      <div>
-        <button class="btn">Save</button>
+  <form hx-post="/admin/site/texts" hx-target="#site-hero" hx-swap="outerHTML">
+    <div class="admin-field-stack">
+      ${siteTextFieldsHtml(site, [
+        { name: "hero_tagline", label: "Tagline" },
+        { name: "hero_opening_hours", label: "Opening Hours (one per line)", multiline: true, rows: 3 },
+      ])}
+      <div class="admin-form-actions">
+        <button class="btn">Save</button>${savedMarkHtml(saved)}
       </div>
     </div>
   </form>
-</div>
-<div class="admin-add-form">
+</div>`;
+}
+
+function siteHomeSection(site, saved) {
+  return `
+<div class="admin-add-form" id="site-home">
   <h2>Homepage Content</h2>
   <p class="muted" style="font-size:0.75rem;margin-bottom:0.75rem;line-height:1.5">
     Lines starting with <code>## </code> become section headings.<br>
@@ -908,49 +988,48 @@ function sitePageBody(site) {
     Use <code>[Label](URL)</code> to create a link.<br>
     Any number of sections — add or remove freely.
   </p>
-  <form hx-post="/admin/site/home" hx-target="body" hx-swap="innerHTML">
-    <div style="display:flex;flex-direction:column;gap:1rem;width:100%;max-width:700px">
-      <textarea name="home_content" rows="20" class="input" style="width:100%;resize:vertical;font-family:monospace;font-size:0.8rem;line-height:1.4">${escapeHtml(currentContent)}</textarea>
-      <div>
-        <button class="btn">Save</button>
+  <form hx-post="/admin/site/home" hx-target="#site-home" hx-swap="outerHTML">
+    <div class="admin-field-stack admin-field-stack-wide">
+      ${siteTextFieldsHtml(site, [
+        { name: "home_content", label: "Homepage Content", multiline: true, rows: 20, style: "resize:vertical;font-family:monospace;font-size:0.8rem;line-height:1.4" },
+      ])}
+      <div class="admin-form-actions">
+        <button class="btn">Save</button>${savedMarkHtml(saved)}
       </div>
     </div>
   </form>
-</div>
-<div class="admin-add-form">
+</div>`;
+}
+
+function siteFooterSection(site, saved) {
+  return `
+<div class="admin-add-form" id="site-footer">
   <h2>Footer &amp; Subtitles</h2>
-  <form hx-post="/admin/site/texts/footer" hx-target="body" hx-swap="innerHTML">
-    <div style="display:flex;flex-direction:column;gap:1rem;width:100%;max-width:420px">
-      <div>
-        <label class="muted" style="font-size:0.75rem;display:block;margin-bottom:0.3rem">Footer Hours</label>
-        <input type="text" name="footer_hours" value="${escapeHtml(site.footer_hours || "Thu–Sat 20:00–02:00")}" class="input" style="width:100%">
-      </div>
-      <div>
-        <label class="muted" style="font-size:0.75rem;display:block;margin-bottom:0.3rem">Footer Address</label>
-        <input type="text" name="footer_address" value="${escapeHtml(site.footer_address || "42 Vinyl Lane")}" class="input" style="width:100%">
-      </div>
-      <div>
-        <label class="muted" style="font-size:0.75rem;display:block;margin-bottom:0.3rem">Footer Rule</label>
-        <input type="text" name="footer_rule" value="${escapeHtml(site.footer_rule || "30+ only")}" class="input" style="width:100%">
-      </div>
-      <div style="border-top:1px solid var(--divider);padding-top:1rem;margin-top:0.5rem">
-        <label class="muted" style="font-size:0.75rem;display:block;margin-bottom:0.3rem">Drinks Subtitle</label>
-        <input type="text" name="drinks_subtitle" value="${escapeHtml(site.drinks_subtitle || "Crafted. No shortcuts.")}" class="input" style="width:100%">
-      </div>
-      <div>
-        <label class="muted" style="font-size:0.75rem;display:block;margin-bottom:0.3rem">DJs Subtitle</label>
-        <input type="text" name="djs_subtitle" value="${escapeHtml(site.djs_subtitle || "The sound of ompu.")}" class="input" style="width:100%">
-      </div>
-      <div>
-        <label class="muted" style="font-size:0.75rem;display:block;margin-bottom:0.3rem">Art Subtitle</label>
-        <input type="text" name="art_subtitle" value="${escapeHtml(site.art_subtitle || "Work exhibited inside the room. Rotating monthly.")}" class="input" style="width:100%">
-      </div>
-      <div>
-        <button class="btn">Save</button>
+  <form hx-post="/admin/site/texts/footer" hx-target="#site-footer" hx-swap="outerHTML">
+    <div class="admin-field-stack">
+      ${siteTextFieldsHtml(site, [
+        { name: "footer_hours", label: "Footer Hours" },
+        { name: "footer_address", label: "Footer Address" },
+        { name: "footer_rule", label: "Footer Rule" },
+        { name: "drinks_subtitle", label: "Drinks Subtitle" },
+        { name: "djs_subtitle", label: "DJs Subtitle" },
+        { name: "art_subtitle", label: "Art Subtitle" },
+      ])}
+      <div class="admin-form-actions">
+        <button class="btn">Save</button>${savedMarkHtml(saved)}
       </div>
     </div>
   </form>
-</div>
+</div>`;
+}
+
+function sitePageBody(site) {
+  return `
+<h1 class="page-title">Site</h1>
+${siteHeroImageSection(site, false)}
+${siteHeroSection(site, false)}
+${siteHomeSection(site, false)}
+${siteFooterSection(site, false)}
 <div class="admin-add-form">
   <h2>Backups</h2>
   <p class="muted" style="font-size:0.75rem;margin-bottom:0.75rem;line-height:1.5">Auto-snapshot on every login. Last 50 kept.</p>
@@ -972,7 +1051,7 @@ app.post("/admin/site", requireRole("master"), upload.single("image"), asyncHand
     site.hero_image = await saveUploadedImage(req.file);
     await saveSite(site);
   }
-  res.send(adminLayout("Admin — Site", sitePageBody(site), getRole(req)));
+  res.send(siteHeroImageSection(site, !!req.file));
 }));
 
 app.post("/admin/site/remove-hero", requireRole("master"), asyncHandler(async (req, res) => {
@@ -980,34 +1059,31 @@ app.post("/admin/site/remove-hero", requireRole("master"), asyncHandler(async (r
   await removeImage(site.hero_image);
   site.hero_image = "";
   await saveSite(site);
-  res.send(adminLayout("Admin — Site", sitePageBody(site), getRole(req)));
+  res.send(siteHeroImageSection(site, true));
 }));
 
 app.post("/admin/site/texts", requireRole("master"), asyncHandler(async (req, res) => {
   const site = await loadSite();
-  site.hero_tagline = (req.body.hero_tagline || "").trim();
-  site.hero_opening_hours = (req.body.hero_opening_hours || "").trim();
+  saveTextField(site, "hero_tagline", req.body);
+  saveTextField(site, "hero_opening_hours", req.body);
   await saveSite(site);
-  res.send(adminLayout("Admin — Site", sitePageBody(site), getRole(req)));
+  res.send(siteHeroSection(site, true));
 }));
 
 app.post("/admin/site/texts/footer", requireRole("master"), asyncHandler(async (req, res) => {
   const site = await loadSite();
-  site.footer_hours = (req.body.footer_hours || "").trim();
-  site.footer_address = (req.body.footer_address || "").trim();
-  site.footer_rule = (req.body.footer_rule || "").trim();
-  site.drinks_subtitle = (req.body.drinks_subtitle || "").trim();
-  site.djs_subtitle = (req.body.djs_subtitle || "").trim();
-  site.art_subtitle = (req.body.art_subtitle || "").trim();
+  for (const field of ["footer_hours", "footer_address", "footer_rule", "drinks_subtitle", "djs_subtitle", "art_subtitle"]) {
+    saveTextField(site, field, req.body);
+  }
   await saveSite(site);
-  res.send(adminLayout("Admin — Site", sitePageBody(site), getRole(req)));
+  res.send(siteFooterSection(site, true));
 }));
 
 app.post("/admin/site/home", requireRole("master"), asyncHandler(async (req, res) => {
   const site = await loadSite();
-  site.home_content = (req.body.home_content || "").trim();
+  saveTextField(site, "home_content", req.body);
   await saveSite(site);
-  res.send(adminLayout("Admin — Site", sitePageBody(site), getRole(req)));
+  res.send(siteHomeSection(site, true));
 }));
 
 // --- Backups ---
@@ -1111,11 +1187,13 @@ app.get("/admin/drinks", requireRole("master"), asyncHandler(async (req, res) =>
   <h2>Add Drink</h2>
   <form hx-post="/admin/drinks" hx-target="#drink-admin-list" hx-swap="innerHTML"
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
-    <input name="name" placeholder="Name" class="input" required>
+    ${formTextFieldsHtml([
+      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name" },
+      { name: "description", label: "Description", placeholderEn: "Description", placeholderFi: "Finnish description" },
+    ])}
     <select name="category" class="input">
           ${categoryDropdown("cocktails")}
         </select>
-    <input name="description" placeholder="Description" class="input">
     <input name="price" type="text" placeholder="Price (€)" class="input">
     <input type="file" name="image" accept="image/*" class="input">
     <input type="hidden" name="id" value="0">
@@ -1129,7 +1207,7 @@ app.get("/admin/drinks", requireRole("master"), asyncHandler(async (req, res) =>
 
 app.post("/admin/drinks", requireRole("master"), upload.single("image"), asyncHandler(async (req, res) => {
   const drinks = await loadDrinks();
-  const { id, name, category, description, price } = req.body;
+  const { id, category, price } = req.body;
 
   const existing = +id > 0 ? drinks.find((d) => d.id === +id) : null;
 
@@ -1138,7 +1216,9 @@ app.post("/admin/drinks", requireRole("master"), upload.single("image"), asyncHa
       await removeImage(existing.image);
       existing.image = await saveUploadedImage(req.file);
     }
-    Object.assign(existing, { name, category, description, price: parsePrice(price) });
+    Object.assign(existing, { category, price: parsePrice(price) });
+    saveTextField(existing, "name", req.body);
+    saveTextField(existing, "description", req.body);
     await saveDrinks(drinks);
     res.send(adminDrinkRow(existing));
     return;
@@ -1146,10 +1226,10 @@ app.post("/admin/drinks", requireRole("master"), upload.single("image"), asyncHa
 
   const newId = nextId(drinks);
   const image = await saveUploadedImage(req.file);
-  drinks.push({
-    id: newId, name, category, description, price: parsePrice(price),
-    image,
-  });
+  const drink = { id: newId, category, price: parsePrice(price), image };
+  saveTextField(drink, "name", req.body);
+  saveTextField(drink, "description", req.body);
+  drinks.push(drink);
   await saveDrinks(drinks);
   res.send(adminDrinkList(drinks));
 }));
@@ -1172,10 +1252,11 @@ function adminDrinkRow(d) {
 <div class="admin-row" id="drink-${d.id}">
   <div class="admin-row-info">
     ${d.image ? `<img src="/images/${d.image}" class="admin-thumb">` : ""}
-    <span class="admin-row-name">${d.name}</span>
+    <span class="admin-row-name">${resolveTextField(d, "name", "en", null)}</span>
     <span class="tag">${d.category}</span>
-    <span class="muted">${d.description}</span>
+    <span class="muted">${resolveTextField(d, "description", "en", null)}</span>
     ${d.price != null ? `<span>€${formatPrice(d.price)}</span>` : ""}
+    ${fiBadge(d, ["name", "description"])}
   </div>
   <div class="admin-row-actions">
     <button class="btn btn-sm"
@@ -1186,7 +1267,7 @@ function adminDrinkRow(d) {
       hx-delete="/admin/drinks/${d.id}"
       hx-target="#drink-admin-list"
       hx-swap="innerHTML"
-      hx-confirm="Delete ${d.name}?">Delete</button>
+      hx-confirm="Delete ${resolveTextField(d, "name", "en", null)}?">Delete</button>
   </div>
 </div>`;
 }
@@ -1201,11 +1282,13 @@ app.get("/admin/drinks/edit/:id", requireRole("master"), asyncHandler(async (req
         hx-encoding="multipart/form-data"
         style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;width:100%">
     <input type="hidden" name="id" value="${d.id}">
-    <input name="name" value="${d.name}" class="input" style="flex:1;min-width:120px">
+    ${formTextFieldsHtml([
+      { name: "name", label: "Name", valueEn: editTextField(d, "name", "en", null), valueFi: editTextField(d, "name", "fi", null) },
+      { name: "description", label: "Description", valueEn: editTextField(d, "description", "en", null), valueFi: editTextField(d, "description", "fi", null) },
+    ])}
     <select name="category" class="input">
           ${categoryDropdown(d.category)}
         </select>
-    <input name="description" value="${d.description}" class="input" style="flex:2;min-width:150px">
     <input name="price" type="text" value="${formatPrice(d.price)}" class="input" style="width:80px">
     <input type="file" name="image" accept="image/*" class="input">
     ${d.image ? `<span class="muted" style="font-size:0.7rem">Current: ${d.image}</span>` : ""}
@@ -1278,11 +1361,13 @@ app.get("/admin/djs", requireRole("master", "dj"), asyncHandler(async (req, res)
   <h2>Add DJ</h2>
   <form hx-post="/admin/djs" hx-target="#dj-admin-list" hx-swap="innerHTML"
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
-    <input name="name" placeholder="Name" class="input" required>
-    <input name="genre" placeholder="Genre" class="input" required>
+    ${formTextFieldsHtml([
+      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name" },
+      { name: "genre", label: "Genre", placeholderEn: "Genre", placeholderFi: "Finnish genre" },
+      { name: "bio", label: "Short bio", placeholderEn: "Short bio", placeholderFi: "Finnish bio" },
+    ])}
     <input name="date" type="text" placeholder="dd/mm/yyyy" class="input" required>
     <input name="time" type="time" class="input" required>
-    <input name="bio" placeholder="Short bio" class="input">
     <input type="file" name="image" accept="image/*" class="input">
     <input type="hidden" name="id" value="0">
     <button class="btn">Add</button>
@@ -1295,7 +1380,7 @@ app.get("/admin/djs", requireRole("master", "dj"), asyncHandler(async (req, res)
 
 app.post("/admin/djs", requireRole("master", "dj"), upload.single("image"), asyncHandler(async (req, res) => {
   const djs = await loadDJs();
-  const { id, name, genre, date, time, bio } = req.body;
+  const { id, date, time } = req.body;
   const parsedDate = parseEUDate(date);
   if (!parsedDate) {
     return res.status(400).send(`<p style="color:#E85D04">Invalid date — use dd/mm/yyyy.</p>`);
@@ -1308,7 +1393,10 @@ app.post("/admin/djs", requireRole("master", "dj"), upload.single("image"), asyn
       await removeImage(existing.image);
       existing.image = await saveUploadedImage(req.file);
     }
-    Object.assign(existing, { name, genre, date: parsedDate, time, bio });
+    Object.assign(existing, { date: parsedDate, time });
+    saveTextField(existing, "name", req.body);
+    saveTextField(existing, "genre", req.body);
+    saveTextField(existing, "bio", req.body);
     await saveDJs(djs);
     res.send(adminDJRow(existing));
     return;
@@ -1316,10 +1404,11 @@ app.post("/admin/djs", requireRole("master", "dj"), upload.single("image"), asyn
 
   const newId = nextId(djs);
   const image = await saveUploadedImage(req.file);
-  djs.push({
-    id: newId, name, genre, date: parsedDate, time, bio,
-    image,
-  });
+  const dj = { id: newId, date: parsedDate, time, image };
+  saveTextField(dj, "name", req.body);
+  saveTextField(dj, "genre", req.body);
+  saveTextField(dj, "bio", req.body);
+  djs.push(dj);
   await saveDJs(djs);
   res.send(adminDJList(sortDJsByDate(djs)));
 }));
@@ -1378,14 +1467,16 @@ function adminDJList(djs) {
 }
 
 function adminDJRow(d) {
+  const name = resolveTextField(d, "name", "en", null);
   return `
 <div class="admin-row" id="dj-${d.id}">
   <div class="admin-row-info">
     ${d.image ? `<img src="/images/${d.image}" class="admin-thumb">` : ""}
-    <span class="admin-row-name">${d.name}</span>
-    <span class="tag">${d.genre}</span>
+    <span class="admin-row-name">${name}</span>
+    <span class="tag">${resolveTextField(d, "genre", "en", null)}</span>
     <span class="muted">${formatEUDate(d.date)} ${d.time}</span>
-    <span>${d.bio}</span>
+    <span>${resolveTextField(d, "bio", "en", null)}</span>
+    ${fiBadge(d, ["name", "genre", "bio"])}
   </div>
   <div class="admin-row-actions">
     <button class="btn btn-sm"
@@ -1396,7 +1487,7 @@ function adminDJRow(d) {
       hx-delete="/admin/djs/${d.id}"
       hx-target="#dj-admin-list"
       hx-swap="innerHTML"
-      hx-confirm="Delete ${d.name}?">Delete</button>
+      hx-confirm="Delete ${name}?">Delete</button>
   </div>
 </div>`;
 }
@@ -1411,11 +1502,13 @@ app.get("/admin/djs/edit/:id", requireRole("master", "dj"), asyncHandler(async (
         hx-encoding="multipart/form-data"
         style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;width:100%">
     <input type="hidden" name="id" value="${d.id}">
-    <input name="name" value="${d.name}" class="input" style="flex:1;min-width:120px">
-    <input name="genre" value="${d.genre}" class="input" style="width:140px">
+    ${formTextFieldsHtml([
+      { name: "name", label: "Name", valueEn: editTextField(d, "name", "en", null), valueFi: editTextField(d, "name", "fi", null) },
+      { name: "genre", label: "Genre", valueEn: editTextField(d, "genre", "en", null), valueFi: editTextField(d, "genre", "fi", null) },
+      { name: "bio", label: "Short bio", valueEn: editTextField(d, "bio", "en", null), valueFi: editTextField(d, "bio", "fi", null) },
+    ])}
     <input name="date" type="text" placeholder="dd/mm/yyyy" value="${formatEUDate(d.date)}" class="input" style="width:140px">
     <input name="time" type="time" value="${d.time}" class="input" style="width:110px">
-    <input name="bio" value="${d.bio}" class="input" style="flex:2;min-width:150px">
     <input type="file" name="image" accept="image/*" class="input">
     ${d.image ? `<span class="muted" style="font-size:0.7rem">Current: ${d.image}</span>` : ""}
     <button class="btn btn-sm">Save</button>
@@ -1453,8 +1546,10 @@ app.get("/admin/art", requireRole("master", "art"), asyncHandler(async (req, res
   <h2>Add Artist</h2>
   <form hx-post="/admin/artists" hx-target="#artist-admin-list" hx-swap="innerHTML"
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
-    <input name="name" placeholder="Name" class="input" required>
-    <input name="bio" placeholder="Bio" class="input" style="flex:2;min-width:200px">
+    ${formTextFieldsHtml([
+      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name" },
+      { name: "bio", label: "Bio", placeholderEn: "Bio", placeholderFi: "Finnish bio" },
+    ])}
     <input type="file" name="image" accept="image/*" class="input">
     <input type="hidden" name="id" value="0">
     <button class="btn">Add</button>
@@ -1469,8 +1564,10 @@ app.get("/admin/art", requireRole("master", "art"), asyncHandler(async (req, res
   <h2>Add Artwork</h2>
   <form hx-post="/admin/art" hx-target="#artwork-admin-list" hx-swap="innerHTML"
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
-    <input name="name" placeholder="Name" class="input" required>
-    <input name="description" placeholder="Description" class="input" style="flex:2;min-width:200px">
+    ${formTextFieldsHtml([
+      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name" },
+      { name: "description", label: "Description", placeholderEn: "Description", placeholderFi: "Finnish description" },
+    ])}
     <input type="file" name="image" accept="image/*" class="input">
     <input type="hidden" name="id" value="0">
     <button class="btn">Add</button>
@@ -1483,7 +1580,7 @@ app.get("/admin/art", requireRole("master", "art"), asyncHandler(async (req, res
 
 app.post("/admin/art", requireRole("master", "art"), upload.single("image"), asyncHandler(async (req, res) => {
   const artworks = await loadArtworks();
-  const { id, name, description } = req.body;
+  const { id } = req.body;
 
   const existing = +id > 0 ? artworks.find((a) => a.id === +id) : null;
 
@@ -1492,7 +1589,8 @@ app.post("/admin/art", requireRole("master", "art"), upload.single("image"), asy
       await removeImage(existing.image);
       existing.image = await saveUploadedImage(req.file);
     }
-    Object.assign(existing, { name, description });
+    saveTextField(existing, "name", req.body);
+    saveTextField(existing, "description", req.body);
     await saveArtworks(artworks);
     res.send(adminArtworkRow(existing));
     return;
@@ -1500,7 +1598,10 @@ app.post("/admin/art", requireRole("master", "art"), upload.single("image"), asy
 
   const newId = nextId(artworks);
   const image = await saveUploadedImage(req.file);
-  artworks.push({ id: newId, name, description, image });
+  const artwork = { id: newId, image };
+  saveTextField(artwork, "name", req.body);
+  saveTextField(artwork, "description", req.body);
+  artworks.push(artwork);
   await saveArtworks(artworks);
   res.send(adminArtworkList(artworks));
 }));
@@ -1519,12 +1620,14 @@ function adminArtworkList(artworks) {
 }
 
 function adminArtworkRow(a) {
+  const name = resolveTextField(a, "name", "en", null);
   return `
 <div class="admin-row" id="artwork-${a.id}">
   <div class="admin-row-info">
     ${a.image ? `<img src="/images/${a.image}" class="admin-thumb">` : ""}
-    <span class="admin-row-name">${a.name}</span>
-    <span class="muted">${a.description}</span>
+    <span class="admin-row-name">${name}</span>
+    <span class="muted">${resolveTextField(a, "description", "en", null)}</span>
+    ${fiBadge(a, ["name", "description"])}
   </div>
   <div class="admin-row-actions">
     <button class="btn btn-sm"
@@ -1535,7 +1638,7 @@ function adminArtworkRow(a) {
       hx-delete="/admin/art/${a.id}"
       hx-target="#artwork-admin-list"
       hx-swap="innerHTML"
-      hx-confirm="Delete ${a.name}?">Delete</button>
+      hx-confirm="Delete ${name}?">Delete</button>
   </div>
 </div>`;
 }
@@ -1550,8 +1653,10 @@ app.get("/admin/art/edit/:id", requireRole("master", "art"), asyncHandler(async 
         hx-encoding="multipart/form-data"
         style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;width:100%">
     <input type="hidden" name="id" value="${a.id}">
-    <input name="name" value="${a.name}" class="input" style="flex:1;min-width:150px">
-    <input name="description" value="${a.description}" class="input" style="flex:2;min-width:200px">
+    ${formTextFieldsHtml([
+      { name: "name", label: "Name", valueEn: editTextField(a, "name", "en", null), valueFi: editTextField(a, "name", "fi", null) },
+      { name: "description", label: "Description", valueEn: editTextField(a, "description", "en", null), valueFi: editTextField(a, "description", "fi", null) },
+    ])}
     <input type="file" name="image" accept="image/*" class="input">
     ${a.image ? `<span class="muted" style="font-size:0.7rem">Current: ${a.image}</span>` : ""}
     <button class="btn btn-sm">Save</button>
@@ -1572,7 +1677,7 @@ app.get("/admin/art/cancel/:id", requireRole("master", "art"), asyncHandler(asyn
 
 app.post("/admin/artists", requireRole("master", "art"), upload.single("image"), asyncHandler(async (req, res) => {
   const artists = await loadArtists();
-  const { id, name, bio } = req.body;
+  const { id } = req.body;
 
   const existing = +id > 0 ? artists.find((a) => a.id === +id) : null;
 
@@ -1581,7 +1686,8 @@ app.post("/admin/artists", requireRole("master", "art"), upload.single("image"),
       await removeImage(existing.image);
       existing.image = await saveUploadedImage(req.file);
     }
-    Object.assign(existing, { name, bio });
+    saveTextField(existing, "name", req.body);
+    saveTextField(existing, "bio", req.body);
     await saveArtists(artists);
     res.send(adminArtistRow(existing));
     return;
@@ -1589,7 +1695,10 @@ app.post("/admin/artists", requireRole("master", "art"), upload.single("image"),
 
   const newId = nextId(artists);
   const image = await saveUploadedImage(req.file);
-  artists.push({ id: newId, name, bio, image });
+  const artist = { id: newId, image };
+  saveTextField(artist, "name", req.body);
+  saveTextField(artist, "bio", req.body);
+  artists.push(artist);
   await saveArtists(artists);
   res.send(adminArtistList(artists));
 }));
@@ -1608,12 +1717,14 @@ function adminArtistList(artists) {
 }
 
 function adminArtistRow(a) {
+  const name = resolveTextField(a, "name", "en", null);
   return `
 <div class="admin-row" id="artist-${a.id}">
   <div class="admin-row-info">
     ${a.image ? `<img src="/images/${a.image}" class="admin-thumb">` : ""}
-    <span class="admin-row-name">${a.name}</span>
-    <span class="muted">${a.bio}</span>
+    <span class="admin-row-name">${name}</span>
+    <span class="muted">${resolveTextField(a, "bio", "en", null)}</span>
+    ${fiBadge(a, ["name", "bio"])}
   </div>
   <div class="admin-row-actions">
     <button class="btn btn-sm"
@@ -1624,7 +1735,7 @@ function adminArtistRow(a) {
       hx-delete="/admin/artists/${a.id}"
       hx-target="#artist-admin-list"
       hx-swap="innerHTML"
-      hx-confirm="Delete ${a.name}?">Delete</button>
+      hx-confirm="Delete ${name}?">Delete</button>
   </div>
 </div>`;
 }
@@ -1639,8 +1750,10 @@ app.get("/admin/artists/edit/:id", requireRole("master", "art"), asyncHandler(as
         hx-encoding="multipart/form-data"
         style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;width:100%">
     <input type="hidden" name="id" value="${a.id}">
-    <input name="name" value="${a.name}" class="input" style="flex:1;min-width:150px">
-    <input name="bio" value="${a.bio}" class="input" style="flex:2;min-width:200px">
+    ${formTextFieldsHtml([
+      { name: "name", label: "Name", valueEn: editTextField(a, "name", "en", null), valueFi: editTextField(a, "name", "fi", null) },
+      { name: "bio", label: "Bio", valueEn: editTextField(a, "bio", "en", null), valueFi: editTextField(a, "bio", "fi", null) },
+    ])}
     <input type="file" name="image" accept="image/*" class="input">
     ${a.image ? `<span class="muted" style="font-size:0.7rem">Current: ${a.image}</span>` : ""}
     <button class="btn btn-sm">Save</button>
