@@ -174,29 +174,13 @@ function renderParagraph(text) {
 }
 
 const DEFAULT_HOME_CONTENT_FI = `## Om'pu
-Me OM'PU olemme baari, joka on toiminut Kallion sydämessä yli 30 vuotta – aivan kirkon juurella Siltasaarenkadulla.
-
-Meissä yhdistyvät musiikki, taide ja hauskuus. DJ-settejä torstaista sunnuntaihin ja muutenkin letkeillä viboilla.
-
-Om'pussa on myös taidegalleria, jonka näyttelyt vaihtuvat joka kuukausi.
-
-Baarista löytyy myös flipperi sekä monia lautapelejä.
-
-Hassuttelu tiistaisin: juomat koko päivän ja illan häppärihinnoilla (III/IV/kossuvissy 5,5 €).
-
-Takahuonetta voi varata, jos haluaa bilettää baarissa frendien kanssa.
+Me OM'PU olemme baari, joka on toiminut Kallion sydämessä yli 30 vuotta – aivan kirkon juurella Siltasaarenkadulla. Meissä yhdistyvät musiikki, taide ja hauskuus. DJ-settejä torstaista sunnuntaihin ja muutenkin letkeillä viboilla. Om'pussa on myös taidegalleria, jonka näyttelyt vaihtuvat joka kuukausi. Baarista löytyy myös flipperi sekä monia lautapelejä. Hassuttelu tiistaisin: juomat koko päivän ja illan häppärihinnoilla (III/IV/kossuvissy 5,5 €). Takahuonetta voi varata, jos haluaa bilettää baarissa frendien kanssa.
 
 ## Bingot
 Supersuositut bingot tiistaisin klo 17 ja sunnuntaisin klo 13. Juontajina jo legendaariset Hilu, Silja ja Mikko.
 
 ## Yhteystiedot
-Ompunniko@gmail.com
-
-0975356968
-
-www.facebook.com/ompu.bar
-
-Instagram: barompu`;
+Ompunniko@gmail.com | 0975356968 | www.facebook.com/ompu.bar | Instagram: barompu`;
 
 const STRINGS = {
   en: {

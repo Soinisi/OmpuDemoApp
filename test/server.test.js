@@ -296,6 +296,7 @@ describe("Language support", () => {
       assert.match(home.text, /Me OM'PU olemme baari/);
       assert.match(home.text, /Bingot/);
       assert.match(home.text, /Yhteystiedot/);
+      assert.equal((home.text.match(/<p class="section-text">/g) || []).length, 3);
       assert.match(home.text, /Siltasaarenkatu 15/);
       assert.match(home.text, /Vain 18\+/);
 
