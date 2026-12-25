@@ -107,7 +107,7 @@ ADMIN_PASSWORD=yourpass node server.js
 - Don't commit `site.json` changes — inline backup/restore in tests that modify it
 
 ## Tests
-- Node built-in test runner: `npm test` — 70 tests across 12 suites
+- Node built-in test runner: `npm test` — 89 tests across 15 suites
 - `findRowId(html, prefix, name)` helper — finds an item's DOM id by scanning for the row id attribute before the name text
 - Inline backup/restore pattern: read file before POST, `fs.writeFileSync` after assertions — prevents test artifacts
 - Top-level `after` hook restores all data files as safety net

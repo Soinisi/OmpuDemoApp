@@ -1385,9 +1385,7 @@ describe("Admin bilingual record fields", () => {
         category: "cocktails",
         price: "11",
       });
-      const addHtml = addRes.text;
-      assert.match(addHtml, /Bilingual Drink/);
-      assert.match(addHtml, /class="lang-badge"/);
+      assert.match(addRes.text, /Bilingual Drink/);
 
       const drinks = JSON.parse(fs.readFileSync(drinksPath, "utf-8"));
       const created = drinks.find((d) => d.name === "Bilingual Drink");
@@ -1504,6 +1502,93 @@ describe("Admin bilingual record fields", () => {
       fs.writeFileSync(djsPath, djsBackup);
       fs.writeFileSync(artistsPath, artistsBackup);
       fs.writeFileSync(artworksPath, artworksBackup);
+    }
+  });
+
+  it("rejects new records whose required name or DJ genre is blank in both languages", async () => {
+    const before = {
+      [drinksPath]: fs.readFileSync(drinksPath, "utf-8"),
+      [djsPath]: fs.readFileSync(djsPath, "utf-8"),
+      [artistsPath]: fs.readFileSync(artistsPath, "utf-8"),
+      [artworksPath]: fs.readFileSync(artworksPath, "utf-8"),
+    };
+    try {
+      const cases = [
+        ["/admin/drinks", { id: "0", name: "", name_fi: "", category: "cocktails", price: "9" }, /Name is required/],
+        ["/admin/djs", { id: "0", name: "", name_fi: "", genre: "House", date: "25/12/2027", time: "22:00" }, /Name is required/],
+        ["/admin/djs", { id: "0", name: "No Genre DJ", name_fi: "", genre: "   ", genre_fi: "", date: "25/12/2027", time: "22:00" }, /Genre is required/],
+        ["/admin/artists", { id: "0", name: "", name_fi: "   ", bio: "Bio" }, /Name is required/],
+        ["/admin/art", { id: "0", name: "", name_fi: "", description: "Desc" }, /Name is required/],
+      ];
+      for (const [path, body, expected] of cases) {
+        const res = await postForm(path, body);
+        assert.equal(res.status, 400, path);
+        assert.match(res.text, expected, path);
+      }
+      for (const [file, content] of Object.entries(before)) {
+        assert.equal(fs.readFileSync(file, "utf-8"), content, file);
+      }
+    } finally {
+      for (const [file, content] of Object.entries(before)) {
+        fs.writeFileSync(file, content);
+      }
+    }
+  });
+
+  it("rejects edits that clear a required name or DJ genre to blank in both languages", async () => {
+    const before = {
+      [drinksPath]: fs.readFileSync(drinksPath, "utf-8"),
+      [djsPath]: fs.readFileSync(djsPath, "utf-8"),
+      [artistsPath]: fs.readFileSync(artistsPath, "utf-8"),
+      [artworksPath]: fs.readFileSync(artworksPath, "utf-8"),
+    };
+    try {
+      const cases = [
+        ["/admin/drinks", { id: "1", name: "", name_fi: "", description: "x", description_fi: "", category: "cocktails", price: "9" }, /Name is required/],
+        ["/admin/djs", { id: "1", name: "", name_fi: "", genre: "House", genre_fi: "", date: "20/06/2026", time: "20:00" }, /Name is required/],
+        ["/admin/djs", { id: "1", name: "DJ Solstice", name_fi: "", genre: "", genre_fi: "", date: "20/06/2026", time: "20:00" }, /Genre is required/],
+        ["/admin/artists", { id: "1", name: "", name_fi: "", bio: "x" }, /Name is required/],
+        ["/admin/art", { id: "1", name: "", name_fi: "", description: "x" }, /Name is required/],
+      ];
+      for (const [path, body, expected] of cases) {
+        const res = await postForm(path, body);
+        assert.equal(res.status, 400, path);
+        assert.match(res.text, expected, path);
+      }
+      for (const [file, content] of Object.entries(before)) {
+        assert.equal(fs.readFileSync(file, "utf-8"), content, file);
+      }
+    } finally {
+      for (const [file, content] of Object.entries(before)) {
+        fs.writeFileSync(file, content);
+      }
+    }
+  });
+
+  it("bulk DJ import dedups against a Finnish-only DJ's displayed name", async () => {
+    const backup = fs.readFileSync(djsPath, "utf-8");
+    try {
+      const addRes = await postForm("/admin/djs", {
+        id: "0",
+        name: "",
+        name_fi: "Vain suomi DJ",
+        genre: "",
+        genre_fi: "Talo",
+        date: "21/06/2027",
+        time: "22:00",
+        bio: "",
+      });
+      assert.equal(addRes.status, 200);
+      const bulkRes = await postForm("/admin/djs/bulk", {
+        dj_bulk: "Vain suomi DJ | 21/06/2027 | 22:00 | House |",
+      });
+      assert.equal(bulkRes.status, 200);
+      assert.match(bulkRes.text, /Added 0, skipped 1\./);
+      const djs = JSON.parse(fs.readFileSync(djsPath, "utf-8"));
+      const matches = djs.filter((d) => d.date === "2027-06-21" && (d.name_fi || d.name) === "Vain suomi DJ");
+      assert.equal(matches.length, 1);
+    } finally {
+      fs.writeFileSync(djsPath, backup);
     }
   });
 });

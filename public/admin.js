@@ -29,6 +29,28 @@
     };
   }
 
+  function setRequiredValidity(field) {
+    var p = parts(field);
+    if (!p.box || !field.hasAttribute("data-required")) return true;
+    var ok = !!((p.en && p.en.value.trim()) || (p.fi && p.fi.value.trim()));
+    var label = field.querySelector(".lang-field-label");
+    var msg = (label ? label.textContent : "This field") + " is required in English or Finnish.";
+    p.box.setCustomValidity(ok ? "" : msg);
+    return ok;
+  }
+
+  function validateRequired(form) {
+    var firstInvalid = null;
+    form.querySelectorAll("[data-lang-field][data-required]").forEach(function (field) {
+      if (!setRequiredValidity(field) && !firstInvalid) {
+        var p = parts(field);
+        firstInvalid = p.box;
+      }
+    });
+    if (firstInvalid && firstInvalid.reportValidity) firstInvalid.reportValidity();
+    return !firstInvalid;
+  }
+
   function refresh(field) {
     var p = parts(field);
     if (!p.en || !p.fi || !p.box) return;
@@ -42,6 +64,7 @@
       btn.classList.toggle("active", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    setRequiredValidity(field);
   }
 
   function commit(field) {
@@ -88,13 +111,20 @@
   });
 
   document.addEventListener("submit", function (e) {
-    if (e.target && e.target.matches && e.target.matches("form")) syncForm(e.target);
+    if (!(e.target && e.target.matches && e.target.matches("form"))) return;
+    syncForm(e.target);
+    if (!validateRequired(e.target)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
   }, true);
 
   document.addEventListener("htmx:configRequest", function (e) {
     var elt = e.detail && e.detail.elt;
     var form = elt && elt.closest ? elt.closest("form") : null;
-    if (form) syncForm(form);
+    if (!form) return;
+    syncForm(form);
+    if (!validateRequired(form)) e.preventDefault();
   });
 
   document.addEventListener("reset", function (e) {

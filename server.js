@@ -334,6 +334,15 @@ function saveTextField(item, field, body) {
   if (hasFi) item[fiKey] = (body[fiKey] || "").trim();
 }
 
+function requiredTextError(body, fields) {
+  for (const [field, label] of fields) {
+    if (!hasText(body[field]) && !hasText(body[field + "_fi"])) {
+      return `${label} is required in English or Finnish.`;
+    }
+  }
+  return null;
+}
+
 function nextId(list) {
   return list.length ? Math.max(...list.map((x) => x.id)) + 1 : 1;
 }
@@ -836,18 +845,18 @@ function textFieldHtml(opts) {
   const multiline = !!opts.multiline;
   const rows = opts.rows || 3;
   const style = opts.style || "";
-  const inputClass = opts.inputClass || "input";
+  const required = !!opts.required;
   const placeholderEn = opts.placeholderEn || "";
   const placeholderFi = opts.placeholderFi || "";
   const phEn = fieldLangPlaceholder(en, fi, "en", placeholderEn);
   const phFi = fieldLangPlaceholder(en, fi, "fi", placeholderFi);
   const id = "lf-" + name + "-" + (++langFieldSeq);
-  const boxAttrs = `id="${id}" class="${inputClass} lang-box" data-lang-box style="${escapeHtml(style)}"`;
+  const boxAttrs = `id="${id}" class="input lang-box" data-lang-box style="${escapeHtml(style)}"`;
   const visible = multiline
     ? `<textarea ${boxAttrs} rows="${rows}" placeholder="${escapeHtml(phEn)}" aria-label="${escapeHtml(label + " English")}">${escapeHtml(en)}</textarea>`
     : `<input type="text" ${boxAttrs} value="${escapeHtml(en)}" placeholder="${escapeHtml(phEn)}" aria-label="${escapeHtml(label + " English")}">`;
   return `
-<div class="lang-field" data-lang-field data-active="en"
+<div class="lang-field" data-lang-field data-active="en"${required ? " data-required" : ""}
      data-placeholder-en="${escapeHtml(placeholderEn)}" data-placeholder-fi="${escapeHtml(placeholderFi)}">
   <input type="hidden" name="${escapeHtml(name)}" value="${escapeHtml(en)}" data-lang-hidden="en">
   <input type="hidden" name="${escapeHtml(name)}_fi" value="${escapeHtml(fi)}" data-lang-hidden="fi">
@@ -865,12 +874,6 @@ function textFieldHtml(opts) {
 
 function formTextFieldsHtml(specs) {
   return specs.map((spec) => textFieldHtml(spec)).join("\n");
-}
-
-function fiBadge(item, fields) {
-  return fields.some((field) => hasText(item[field + "_fi"]))
-    ? ` <span class="lang-badge" title="Has Finnish text">FI</span>`
-    : "";
 }
 
 app.get("/admin", (_req, res) => {
@@ -1188,7 +1191,7 @@ app.get("/admin/drinks", requireRole("master"), asyncHandler(async (req, res) =>
   <form hx-post="/admin/drinks" hx-target="#drink-admin-list" hx-swap="innerHTML"
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
     ${formTextFieldsHtml([
-      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name" },
+      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name", required: true },
       { name: "description", label: "Description", placeholderEn: "Description", placeholderFi: "Finnish description" },
     ])}
     <select name="category" class="input">
@@ -1208,6 +1211,8 @@ app.get("/admin/drinks", requireRole("master"), asyncHandler(async (req, res) =>
 app.post("/admin/drinks", requireRole("master"), upload.single("image"), asyncHandler(async (req, res) => {
   const drinks = await loadDrinks();
   const { id, category, price } = req.body;
+  const nameError = requiredTextError(req.body, [["name", "Name"]]);
+  if (nameError) return res.status(400).send(`<p style="color:#E85D04">${nameError}</p>`);
 
   const existing = +id > 0 ? drinks.find((d) => d.id === +id) : null;
 
@@ -1256,7 +1261,6 @@ function adminDrinkRow(d) {
     <span class="tag">${d.category}</span>
     <span class="muted">${resolveTextField(d, "description", "en", null)}</span>
     ${d.price != null ? `<span>€${formatPrice(d.price)}</span>` : ""}
-    ${fiBadge(d, ["name", "description"])}
   </div>
   <div class="admin-row-actions">
     <button class="btn btn-sm"
@@ -1283,7 +1287,7 @@ app.get("/admin/drinks/edit/:id", requireRole("master"), asyncHandler(async (req
         style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;width:100%">
     <input type="hidden" name="id" value="${d.id}">
     ${formTextFieldsHtml([
-      { name: "name", label: "Name", valueEn: editTextField(d, "name", "en", null), valueFi: editTextField(d, "name", "fi", null) },
+      { name: "name", label: "Name", valueEn: editTextField(d, "name", "en", null), valueFi: editTextField(d, "name", "fi", null), required: true },
       { name: "description", label: "Description", valueEn: editTextField(d, "description", "en", null), valueFi: editTextField(d, "description", "fi", null) },
     ])}
     <select name="category" class="input">
@@ -1362,8 +1366,8 @@ app.get("/admin/djs", requireRole("master", "dj"), asyncHandler(async (req, res)
   <form hx-post="/admin/djs" hx-target="#dj-admin-list" hx-swap="innerHTML"
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
     ${formTextFieldsHtml([
-      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name" },
-      { name: "genre", label: "Genre", placeholderEn: "Genre", placeholderFi: "Finnish genre" },
+      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name", required: true },
+      { name: "genre", label: "Genre", placeholderEn: "Genre", placeholderFi: "Finnish genre", required: true },
       { name: "bio", label: "Short bio", placeholderEn: "Short bio", placeholderFi: "Finnish bio" },
     ])}
     <input name="date" type="text" placeholder="dd/mm/yyyy" class="input" required>
@@ -1385,6 +1389,8 @@ app.post("/admin/djs", requireRole("master", "dj"), upload.single("image"), asyn
   if (!parsedDate) {
     return res.status(400).send(`<p style="color:#E85D04">Invalid date — use dd/mm/yyyy.</p>`);
   }
+  const requiredError = requiredTextError(req.body, [["name", "Name"], ["genre", "Genre"]]);
+  if (requiredError) return res.status(400).send(`<p style="color:#E85D04">${requiredError}</p>`);
 
   const existing = +id > 0 ? djs.find((d) => d.id === +id) : null;
 
@@ -1437,7 +1443,7 @@ app.post("/admin/djs/bulk", requireRole("master", "dj"), asyncHandler(async (req
   let added = 0;
   let skipped = parseSkipped;
   for (const item of items) {
-    if (djs.some((d) => d.name === item.name && d.date === item.date)) {
+    if (djs.some((d) => resolveTextField(d, "name", "en", null) === item.name && d.date === item.date)) {
       skipped++;
       continue;
     }
@@ -1476,7 +1482,6 @@ function adminDJRow(d) {
     <span class="tag">${resolveTextField(d, "genre", "en", null)}</span>
     <span class="muted">${formatEUDate(d.date)} ${d.time}</span>
     <span>${resolveTextField(d, "bio", "en", null)}</span>
-    ${fiBadge(d, ["name", "genre", "bio"])}
   </div>
   <div class="admin-row-actions">
     <button class="btn btn-sm"
@@ -1503,8 +1508,8 @@ app.get("/admin/djs/edit/:id", requireRole("master", "dj"), asyncHandler(async (
         style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;width:100%">
     <input type="hidden" name="id" value="${d.id}">
     ${formTextFieldsHtml([
-      { name: "name", label: "Name", valueEn: editTextField(d, "name", "en", null), valueFi: editTextField(d, "name", "fi", null) },
-      { name: "genre", label: "Genre", valueEn: editTextField(d, "genre", "en", null), valueFi: editTextField(d, "genre", "fi", null) },
+      { name: "name", label: "Name", valueEn: editTextField(d, "name", "en", null), valueFi: editTextField(d, "name", "fi", null), required: true },
+      { name: "genre", label: "Genre", valueEn: editTextField(d, "genre", "en", null), valueFi: editTextField(d, "genre", "fi", null), required: true },
       { name: "bio", label: "Short bio", valueEn: editTextField(d, "bio", "en", null), valueFi: editTextField(d, "bio", "fi", null) },
     ])}
     <input name="date" type="text" placeholder="dd/mm/yyyy" value="${formatEUDate(d.date)}" class="input" style="width:140px">
@@ -1547,7 +1552,7 @@ app.get("/admin/art", requireRole("master", "art"), asyncHandler(async (req, res
   <form hx-post="/admin/artists" hx-target="#artist-admin-list" hx-swap="innerHTML"
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
     ${formTextFieldsHtml([
-      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name" },
+      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name", required: true },
       { name: "bio", label: "Bio", placeholderEn: "Bio", placeholderFi: "Finnish bio" },
     ])}
     <input type="file" name="image" accept="image/*" class="input">
@@ -1565,7 +1570,7 @@ app.get("/admin/art", requireRole("master", "art"), asyncHandler(async (req, res
   <form hx-post="/admin/art" hx-target="#artwork-admin-list" hx-swap="innerHTML"
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
     ${formTextFieldsHtml([
-      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name" },
+      { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name", required: true },
       { name: "description", label: "Description", placeholderEn: "Description", placeholderFi: "Finnish description" },
     ])}
     <input type="file" name="image" accept="image/*" class="input">
@@ -1581,6 +1586,8 @@ app.get("/admin/art", requireRole("master", "art"), asyncHandler(async (req, res
 app.post("/admin/art", requireRole("master", "art"), upload.single("image"), asyncHandler(async (req, res) => {
   const artworks = await loadArtworks();
   const { id } = req.body;
+  const nameError = requiredTextError(req.body, [["name", "Name"]]);
+  if (nameError) return res.status(400).send(`<p style="color:#E85D04">${nameError}</p>`);
 
   const existing = +id > 0 ? artworks.find((a) => a.id === +id) : null;
 
@@ -1627,7 +1634,6 @@ function adminArtworkRow(a) {
     ${a.image ? `<img src="/images/${a.image}" class="admin-thumb">` : ""}
     <span class="admin-row-name">${name}</span>
     <span class="muted">${resolveTextField(a, "description", "en", null)}</span>
-    ${fiBadge(a, ["name", "description"])}
   </div>
   <div class="admin-row-actions">
     <button class="btn btn-sm"
@@ -1654,7 +1660,7 @@ app.get("/admin/art/edit/:id", requireRole("master", "art"), asyncHandler(async 
         style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;width:100%">
     <input type="hidden" name="id" value="${a.id}">
     ${formTextFieldsHtml([
-      { name: "name", label: "Name", valueEn: editTextField(a, "name", "en", null), valueFi: editTextField(a, "name", "fi", null) },
+      { name: "name", label: "Name", valueEn: editTextField(a, "name", "en", null), valueFi: editTextField(a, "name", "fi", null), required: true },
       { name: "description", label: "Description", valueEn: editTextField(a, "description", "en", null), valueFi: editTextField(a, "description", "fi", null) },
     ])}
     <input type="file" name="image" accept="image/*" class="input">
@@ -1678,6 +1684,8 @@ app.get("/admin/art/cancel/:id", requireRole("master", "art"), asyncHandler(asyn
 app.post("/admin/artists", requireRole("master", "art"), upload.single("image"), asyncHandler(async (req, res) => {
   const artists = await loadArtists();
   const { id } = req.body;
+  const nameError = requiredTextError(req.body, [["name", "Name"]]);
+  if (nameError) return res.status(400).send(`<p style="color:#E85D04">${nameError}</p>`);
 
   const existing = +id > 0 ? artists.find((a) => a.id === +id) : null;
 
@@ -1724,7 +1732,6 @@ function adminArtistRow(a) {
     ${a.image ? `<img src="/images/${a.image}" class="admin-thumb">` : ""}
     <span class="admin-row-name">${name}</span>
     <span class="muted">${resolveTextField(a, "bio", "en", null)}</span>
-    ${fiBadge(a, ["name", "bio"])}
   </div>
   <div class="admin-row-actions">
     <button class="btn btn-sm"
@@ -1751,7 +1758,7 @@ app.get("/admin/artists/edit/:id", requireRole("master", "art"), asyncHandler(as
         style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;width:100%">
     <input type="hidden" name="id" value="${a.id}">
     ${formTextFieldsHtml([
-      { name: "name", label: "Name", valueEn: editTextField(a, "name", "en", null), valueFi: editTextField(a, "name", "fi", null) },
+      { name: "name", label: "Name", valueEn: editTextField(a, "name", "en", null), valueFi: editTextField(a, "name", "fi", null), required: true },
       { name: "bio", label: "Bio", valueEn: editTextField(a, "bio", "en", null), valueFi: editTextField(a, "bio", "fi", null) },
     ])}
     <input type="file" name="image" accept="image/*" class="input">

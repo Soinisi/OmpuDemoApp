@@ -881,17 +881,6 @@ select.input {
   line-height: 1.35;
 }
 
-.lang-badge {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  border: 1px solid rgba(232, 93, 4, 0.55);
-  color: var(--orange-warm);
-  border-radius: 999px;
-  padding: 0.05rem 0.4rem;
-  line-height: 1.4;
-}
-
 /* ==============================
    Responsive
    ============================== */
