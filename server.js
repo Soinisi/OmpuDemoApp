@@ -1443,7 +1443,13 @@ app.post("/admin/djs/bulk", requireRole("master", "dj"), asyncHandler(async (req
   let added = 0;
   let skipped = parseSkipped;
   for (const item of items) {
-    if (djs.some((d) => resolveTextField(d, "name", "en", null) === item.name && d.date === item.date)) {
+    if (
+      djs.some(
+        (d) =>
+          d.date === item.date &&
+          [resolveTextField(d, "name", "en", null), resolveTextField(d, "name", "fi", null)].includes(item.name)
+      )
+    ) {
       skipped++;
       continue;
     }

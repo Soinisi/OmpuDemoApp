@@ -1725,4 +1725,32 @@ describe("Admin bilingual record fields", () => {
       fs.writeFileSync(djsPath, backup);
     }
   });
+
+  it("bulk DJ import dedups against a DJ's Finnish name when both languages are set", async () => {
+    const backup = fs.readFileSync(djsPath, "utf-8");
+    try {
+      const addRes = await postForm("/admin/djs", {
+        id: "0",
+        name: "DJ Alpha",
+        name_fi: "DJ Beta",
+        genre: "",
+        genre_fi: "",
+        date: "21/06/2027",
+        time: "22:00",
+        bio: "",
+      });
+      assert.equal(addRes.status, 200);
+      const bulkRes = await postForm("/admin/djs/bulk", {
+        dj_bulk: "DJ Beta | 21/06/2027 | 22:00 | House |",
+      });
+      assert.equal(bulkRes.status, 200);
+      assert.match(bulkRes.text, /Added 0, skipped 1\./);
+      const djs = JSON.parse(fs.readFileSync(djsPath, "utf-8"));
+      const matches = djs.filter((d) => d.date === "2027-06-21" && d.name === "DJ Alpha");
+      assert.equal(matches.length, 1);
+      assert.equal(matches[0].name_fi, "DJ Beta");
+    } finally {
+      fs.writeFileSync(djsPath, backup);
+    }
+  });
 });
