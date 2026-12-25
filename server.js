@@ -699,7 +699,7 @@ function djRow(d, lang) {
 <div class="dj-item reveal">
   <div class="dj-date">${d.image ? `<img src="/images/${d.image}" class="dj-photo">` : ""}
     <span class="dj-day">${day}</span>
-    <span class="dj-time">${d.time}</span>
+    <span class="dj-time">${d.time || ""}</span>
   </div>
   <div class="dj-info">
     <h3 class="dj-name">${localizedText(d, "name", lang)}</h3>
@@ -1399,7 +1399,7 @@ app.post("/admin/djs", requireRole("master", "dj"), upload.single("image"), asyn
       await removeImage(existing.image);
       existing.image = await saveUploadedImage(req.file);
     }
-    Object.assign(existing, { date: parsedDate, time });
+    Object.assign(existing, { date: parsedDate, time: time || "" });
     saveTextField(existing, "name", req.body);
     saveTextField(existing, "genre", req.body);
     saveTextField(existing, "bio", req.body);
@@ -1410,7 +1410,7 @@ app.post("/admin/djs", requireRole("master", "dj"), upload.single("image"), asyn
 
   const newId = nextId(djs);
   const image = await saveUploadedImage(req.file);
-  const dj = { id: newId, date: parsedDate, time, image };
+  const dj = { id: newId, date: parsedDate, time: time || "", image };
   saveTextField(dj, "name", req.body);
   saveTextField(dj, "genre", req.body);
   saveTextField(dj, "bio", req.body);
@@ -1480,7 +1480,7 @@ function adminDJRow(d) {
     ${d.image ? `<img src="/images/${d.image}" class="admin-thumb">` : ""}
     <span class="admin-row-name">${name}</span>
     <span class="tag">${resolveTextField(d, "genre", "en", null)}</span>
-    <span class="muted">${formatEUDate(d.date)} ${d.time}</span>
+    <span class="muted">${formatEUDate(d.date)} ${d.time || ""}</span>
     <span>${resolveTextField(d, "bio", "en", null)}</span>
   </div>
   <div class="admin-row-actions">
@@ -1513,7 +1513,7 @@ app.get("/admin/djs/edit/:id", requireRole("master", "dj"), asyncHandler(async (
       { name: "bio", label: "Short bio", valueEn: editTextField(d, "bio", "en", null), valueFi: editTextField(d, "bio", "fi", null) },
     ])}
     <input name="date" type="text" placeholder="dd/mm/yyyy" value="${formatEUDate(d.date)}" class="input" style="width:140px" required>
-    <input name="time" type="time" value="${d.time}" class="input" style="width:110px">
+    <input name="time" type="time" value="${d.time || ""}" class="input" style="width:110px">
     <input type="file" name="image" accept="image/*" class="input">
     ${d.image ? `<span class="muted" style="font-size:0.7rem">Current: ${d.image}</span>` : ""}
     <button class="btn btn-sm">Save</button>

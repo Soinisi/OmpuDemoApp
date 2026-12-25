@@ -1663,11 +1663,16 @@ describe("Admin bilingual record fields", () => {
       assert.ok(created);
       assert.equal(created.date, "2027-06-21");
       assert.equal(created.genre || "", "");
-      assert.equal(created.time || "", "");
+      assert.equal(created.time, "");
       assert.equal(created.bio || "", "");
 
       const publicDjs = await fetch("/djs");
       assert.match(publicDjs.text, /Minimal DJ/);
+      assert.doesNotMatch(publicDjs.text, /undefined/);
+      const adminDjs = await fetch("/admin/djs", { headers: { cookie: adminCookie } });
+      assert.doesNotMatch(adminDjs.text, /undefined/);
+      const adminEdit = await fetch(`/admin/djs/edit/${created.id}`, { headers: { cookie: adminCookie } });
+      assert.doesNotMatch(adminEdit.text, /undefined/);
 
       const editRes = await postForm("/admin/djs", {
         id: String(created.id),
