@@ -173,32 +173,30 @@ function renderParagraph(text) {
   return `  <p class="section-text">${text}</p>\n`;
 }
 
-const DEFAULT_HOME_CONTENT_FI = `## Tila
-om'pu sijaitsee vanhan levykaupan takana Vinyl Lanella — kylttiä ei ole, vain lämmin oranssi valo, joka valuu raskaan oven alta. Astu sisään ja kaupunki katoaa. Matalat katot, paljas tiili, seinällinen levyjä baarin takana. Äänentoistoa ei valittu — se rakennettiin. Lämmin, täyteläinen, sellainen jossa basson tuntee rinnassa ennen kuin sen kuulee.
+const DEFAULT_HOME_CONTENT_FI = `## Om'pu
+Me OM'PU olemme baari, joka on toiminut Kallion sydämessä yli 30 vuotta – aivan kirkon juurella Siltasaarenkadulla.
 
-Itse baarissa on yksi mustaksi hiottu tammilevy. Sen takana hyllyt kohoavat kattoon — pullot valaistuna meripihkan sävyyn. Ei televisioita. Ei hedelmäpelejä. Ei uhmakkaasti huomiota vaativia neonkylttejä. Vain huone, joka tietää tasan mitä on eikä tarvitse selitellä itseään.
+Meissä yhdistyvät musiikki, taide ja hauskuus. DJ-settejä torstaista sunnuntaihin ja muutenkin letkeillä viboilla.
 
-## Juomat
-Jokainen listan cocktail syntyi tässä huoneessa tätä huonetta varten. Ei lainattuja reseptejä, ei massojen mieltä miellyttäviä sokeripommeja. Old Fashioned savustetaan hikkorilla. Margarita mustuu aktiivihiilestä. Sour vaihtuu vuodenajan mukaan — sen mukaan, mikä hedelmä on sillä viikolla käyttämisen arvoinen.
+Om'pussa on myös taidegalleria, jonka näyttelyt vaihtuvat joka kuukausi.
 
-Olut tulee enintään viidenkymmenen kilometrin päästä. Viini on luonnollista, omituista, elävää — tarjoilee ihminen, joka osaa kertoa viljelijän nimen. Jos haluat vodkasoodan, voit saada sellaisen, mutta kukaan ei teeskentele sen olevan hyvä idea.
+Baarista löytyy myös flipperi sekä monia lautapelejä.
 
-[Katso koko juomalista →](/drinks)
+Hassuttelu tiistaisin: juomat koko päivän ja illan häppärihinnoilla (III/IV/kossuvissy 5,5 €).
 
-## Ääni
-Musiikki ei ole täällä taustaa — se on puoli syytä tulla. Torstait kallistuvat syviin ja hypnoottisiin sävyihin. Perjantait venyvät funkista afrobeatistä siihen, mitä valitsija kaivoi laatikostaan sinä iltapäivänä. Lauantait venyvät pitkälle — minimalia, dubia, sellaista technoa joka tuntuu pulssilta eikä kappaleelta.
+Takahuonetta voi varata, jos haluaa bilettää baarissa frendien kanssa.
 
-Kaikki vinyyliltä. Ei kannettavia. Ei soittolistoja. Jokainen täällä soittava DJ tuntee huoneen — tietää, miten ääni täyttää matalat nurkat, koska antaa kappaleen hengittää ja koska painaa. Joidenkin iltojen aikana kuulet levyjä, joita ei ole painettu vuoden 1978 jälkeen. Joidenkin iltojen aikana kuulet asioita, joita et löydä mistään muualta.
+## Bingot
+Supersuositut bingot tiistaisin klo 17 ja sunnuntaisin klo 13. Juontajina jo legendaariset Hilu, Silja ja Mikko.
 
-[Katso kuka soittaa →](/djs)
+## Yhteystiedot
+Ompunniko@gmail.com
 
-## Säännöt
-<strong>Vain 30+.</strong> Ei mikään gimmick — vain sellainen huone, jollaisen haluamme. Ei henkkareita, ei sisäänpääsyä. <strong>Ei valokuvia.</strong> Se mikä täällä tapahtuu, jää hämärään. <strong>Ei suuria seurueita.</strong> Enintään neljä ihmistä; kuusi, jos varaat etukäteen. <strong>Ei huutamista baaritiskin yli.</strong> Olet kolmen jalan päässä baarimikosta — käytä ääntäsi.
+0975356968
 
-## Löydät meidät
-Vinyl Lane 42 — kävele levykaupan ohi, käänny vasemmalle sisäpihalla, etsi oranssia valoa oven alta. Koputa kahdesti.
+www.facebook.com/ompu.bar
 
-Torstaista lauantaihin, 20:00 myöhään asti. Ei pöytävarauksia paitsi 4–6 hengen seurueille — lähetä sähköpostia room@ompu.bar vähintään 48 tuntia etukäteen.`;
+Instagram: barompu`;
 
 const STRINGS = {
   en: {
@@ -246,10 +244,10 @@ const STRINGS = {
     "lang.en": "englanti",
     "lang.fi": "suomi",
     "home.title": "Etusivu",
-    "home.tagline": "Juomat. Musiikki. Yön tullen.",
-    "home.hours": "TO–LA 20:00–02:00",
+    "home.tagline": "Juomat. Musiikki. Taide.",
+    "home.hours": "Ma–To 12–02, Pe 12–03, La 11–03, Su 11–02",
     "drinks.title": "Juomat",
-    "drinks.subtitle": "Valmistettu huolella. Ilman oikoteitä.",
+    "drinks.subtitle": "Kaikenlaisia juomia. Hanassa on Olvia, Sandelsia ja Westonsia.",
     "drinks.tab.beerCiderOthers": "Olut, siideri ja muut",
     "drinks.tab.wine": "Viini",
     "drinks.tab.spirits": "Väkevät viinat",
@@ -267,13 +265,13 @@ const STRINGS = {
     "djs.empty": "Ei tulevia settejä. Tarkista myöhemmin uudelleen.",
     "djs.past": "Menneet setit",
     "art.title": "Taide",
-    "art.subtitle": "Tilassa esillä olevaa taidetta. Vaihtuu kuukausittain.",
+    "art.subtitle": "Om'pu galleria.",
     "art.artists": "Taiteilijat",
     "art.artworks": "Teokset",
     "art.empty": "Ei teoksia vielä.",
-    "footer.hours": "To–La 20:00–02:00",
-    "footer.address": "Vinyl Lane 42",
-    "footer.rule": "Vain 30+",
+    "footer.hours": "Ma–To 12–02, Pe 12–03, La 11–03, Su 11–02",
+    "footer.address": "Siltasaarenkatu 15",
+    "footer.rule": "Vain 18+",
   },
 };
 

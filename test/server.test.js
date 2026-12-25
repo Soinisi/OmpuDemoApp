@@ -153,9 +153,14 @@ describe("Language support", () => {
     assert.match(home.text, /<title>Etusivu — ompu<\/title>/);
     assert.match(home.text, />Juomat</);
     assert.match(home.text, />Taide</);
-    assert.match(home.text, /Tila/);
-    assert.match(home.text, /Katso koko juomalista/);
-    assert.match(home.text, /Katso kuka soittaa/);
+    assert.match(home.text, /Om&#39;pu/);
+    assert.match(home.text, /Me OM'PU olemme baari/);
+    assert.match(home.text, /Bingot/);
+    assert.match(home.text, /Yhteystiedot/);
+    assert.match(home.text, /Ompunniko@gmail\.com/);
+    assert.match(home.text, /0975356968/);
+    assert.match(home.text, /www\.facebook\.com\/ompu\.bar/);
+    assert.match(home.text, /Instagram: barompu/);
     assert.match(home.text, /aria-label="Kieli"/);
     // Values stored in data/site.json render as entered
     assert.match(home.text, /Drinks\. Music\. After dark\./);
@@ -217,7 +222,7 @@ describe("Language support", () => {
     assert.equal(status, 200);
     assert.match(text, /<html lang="en">/);
     assert.match(text, /The Room/);
-    assert.doesNotMatch(text, /Tila/);
+    assert.doesNotMatch(text, /Bingot/);
   });
 
   it("handles malformed language cookies without errors", async () => {
@@ -285,20 +290,21 @@ describe("Language support", () => {
       fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
 
       const home = await fetch("/", { headers: fi });
-      assert.match(home.text, /Juomat\. Musiikki\. Yön tullen\./);
-      assert.match(home.text, /TO–LA 20:00–02:00/);
-      assert.match(home.text, /Tila/);
-      assert.match(home.text, /Katso koko juomalista/);
-      assert.match(home.text, /To–La 20:00–02:00/);
-      assert.match(home.text, /Vinyl Lane 42/);
-      assert.match(home.text, /Vain 30\+/);
+      assert.match(home.text, /Juomat\. Musiikki\. Taide\./);
+      assert.match(home.text, /Ma–To 12–02, Pe 12–03, La 11–03, Su 11–02/);
+      assert.match(home.text, /Om&#39;pu/);
+      assert.match(home.text, /Me OM'PU olemme baari/);
+      assert.match(home.text, /Bingot/);
+      assert.match(home.text, /Yhteystiedot/);
+      assert.match(home.text, /Siltasaarenkatu 15/);
+      assert.match(home.text, /Vain 18\+/);
 
       const drinks = await fetch("/drinks", { headers: fi });
-      assert.match(drinks.text, /Valmistettu huolella\. Ilman oikoteitä\./);
+      assert.match(drinks.text, /Kaikenlaisia juomia\. Hanassa on Olvia, Sandelsia ja Westonsia\./);
       const djs = await fetch("/djs", { headers: fi });
       assert.match(djs.text, /Ompun soundi\./);
       const art = await fetch("/art", { headers: fi });
-      assert.match(art.text, /Tilassa esillä olevaa taidetta\. Vaihtuu kuukausittain\./);
+      assert.match(art.text, /Om'pu galleria\./);
 
       const en = await fetch("/");
       assert.match(en.text, /Drinks\. Music\. After dark\./);
