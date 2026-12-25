@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
+process.env.ADMIN_PASSWORD = "test-password";
 const app = require("../server");
 
 function findChrome() {
@@ -114,6 +115,37 @@ function measure() {
       }
     }
   }
+  const login = await fetch('/admin/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: 'password=test-password',
+    credentials: 'same-origin',
+  });
+  if (!login.ok) throw new Error('admin login failed');
+  await loadSrc('/admin/drinks');
+  result.admin = [];
+  for (const [w, h] of sizes) {
+    f.style.width = w + 'px';
+    f.style.height = h + 'px';
+    await sleep(30);
+    const d = f.contentDocument;
+    const nav = d.querySelector('.nav.admin-nav');
+    const link = nav.querySelector('.nav-link');
+    const ncs = getComputedStyle(nav);
+    const lcs = getComputedStyle(link);
+    result.admin.push({
+      vw: d.documentElement.clientWidth,
+      paddingLeft: parseFloat(ncs.paddingLeft),
+      paddingRight: parseFloat(ncs.paddingRight),
+      paddingTop: parseFloat(ncs.paddingTop),
+      gap: parseFloat(ncs.gap),
+      linkFont: parseFloat(lcs.fontSize),
+      linkPadTop: parseFloat(lcs.paddingTop),
+      linkPadLeft: parseFloat(lcs.paddingLeft),
+      linkMarginLeft: parseFloat(lcs.marginLeft),
+      linkLetterSpacing: parseFloat(lcs.letterSpacing),
+    });
+  }
   document.getElementById('out').textContent = JSON.stringify(result);
 })().catch((e) => {
   document.getElementById('out').textContent = 'ERR:' + e.message;
@@ -136,6 +168,7 @@ before(() => {
 
 after(() => {
   server.close();
+  delete process.env.ADMIN_PASSWORD;
 });
 
 function measureLayout() {
@@ -213,6 +246,18 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
             assert.ok(width - m.langRight <= 16, `${label}: switcher on far right`);
           }
         }
+      }
+    }
+  });
+
+  it("leaves admin navigation sizing unchanged across viewports", async () => {
+    const result = await measureLayout();
+    const reference = result.admin[WIDTHS.indexOf(1024)];
+    for (const [index, width] of WIDTHS.entries()) {
+      const a = result.admin[index];
+      assert.equal(a.vw, width, `admin @ ${width}px: viewport width`);
+      for (const key of ["paddingLeft", "paddingRight", "paddingTop", "gap", "linkFont", "linkPadTop", "linkPadLeft", "linkMarginLeft", "linkLetterSpacing"]) {
+        assert.ok(Math.abs(a[key] - reference[key]) < 0.01, `admin @ ${width}px: ${key} ${a[key]} !== desktop ${reference[key]}`);
       }
     }
   });
