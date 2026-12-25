@@ -13,6 +13,7 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 ### Fixed
 - Public navigation separates page links from the EN/FI language switcher with a divider, groups them on the right on mobile with matching font sizes, and keeps controls touch-friendly. (#23)
 - Mobile `/drinks` tab strip now wraps instead of causing horizontal overflow, keeping all tabs visible and tappable. (#26)
+- Public DJ lineup keeps today's DJ in Upcoming for the whole current local day instead of moving it to Past Sets when the day begins. (#29)
 - Uploaded images no longer served corrupted on Netlify — `serverless-http` now handles image responses as binary. (#20)
 
 ## [1.1.0] - 2026-08-22

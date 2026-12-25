@@ -661,12 +661,13 @@ app.get("/djs", asyncHandler(async (req, res) => {
   const djs = await loadDJs();
   const site = await loadSite();
   const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const upcoming = djs
-    .filter((d) => new Date(d.date) >= now)
-    .sort((a, b) => new Date(a.date) - new Date(b.date));
+    .filter((d) => d.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
   const past = djs
-    .filter((d) => new Date(d.date) < now)
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
+    .filter((d) => d.date < today)
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   res.send(
     layout(
