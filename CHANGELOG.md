@@ -12,7 +12,7 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - GitHub Actions workflow emails release notes via Gmail SMTP on published releases and manual dispatches. (#31)
 
 ### Changed
-- Bulk DJ import now requires a genre for every row and deduplicates against a DJ's displayed name in either language. (#33)
+- Bulk DJ import requires only name and date (time, genre, and bio remain optional) and deduplicates against a DJ's displayed name in either language. (#33)
 
 ### Fixed
 - Saving one admin site section now updates only that section with an inline Saved confirmation and preserves unsaved edits elsewhere; hero image actions swap only the hero image section. (#33)

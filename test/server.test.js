@@ -869,7 +869,7 @@ describe("Admin DJ CRUD", () => {
     assert.match(text, /Added 1, skipped 3\./);
   });
 
-  it("bulk rejects rows with a blank genre", async () => {
+  it("bulk accepts rows with only name and date and keeps time, genre and bio optional", async () => {
     const backup = fs.readFileSync(djsPath, "utf-8");
     try {
       const res = await globalThis.fetch(baseURL + "/admin/djs/bulk", {
@@ -879,18 +879,51 @@ describe("Admin DJ CRUD", () => {
           cookie: adminCookie,
         },
         body: new URLSearchParams({
-          dj_bulk: "No Genre DJ | 21/06/2027 | 22:00 |   | Bio",
+          dj_bulk: [
+            "Minimal Bulk DJ | 21/06/2027",
+            "Blank Genre DJ | 22/06/2027 |   |   | Bio",
+            " | 23/06/2027 | 22:00 | House | Bio",
+          ].join("\n"),
         }).toString(),
       });
       const text = await res.text();
       assert.equal(res.status, 200);
-      assert.match(text, /Added 0, skipped 1\./);
-      assert.doesNotMatch(text, /No Genre DJ/);
+      assert.match(text, /Added 2, skipped 1\./);
+      assert.match(text, /Minimal Bulk DJ/);
+      assert.match(text, /Blank Genre DJ/);
       const djs = JSON.parse(fs.readFileSync(djsPath, "utf-8"));
-      assert.equal(djs.some((d) => d.name === "No Genre DJ"), false);
+      const minimal = djs.find((d) => d.name === "Minimal Bulk DJ");
+      assert.ok(minimal);
+      assert.equal(minimal.date, "2027-06-21");
+      assert.equal(minimal.time, "");
+      assert.equal(minimal.genre, "");
+      assert.equal(minimal.bio, "");
+      const blankGenre = djs.find((d) => d.name === "Blank Genre DJ");
+      assert.ok(blankGenre);
+      assert.equal(blankGenre.time, "");
+      assert.equal(blankGenre.genre, "");
+      assert.equal(blankGenre.bio, "Bio");
     } finally {
       fs.writeFileSync(djsPath, backup);
     }
+  });
+
+  it("marks only DJ name and date as required in the add and edit forms", async () => {
+    const addRes = await globalThis.fetch(baseURL + "/admin/djs", {
+      headers: { cookie: adminCookie },
+    });
+    const addText = await addRes.text();
+    assert.equal((addText.match(/data-required/g) || []).length, 1);
+    assert.match(addText, /name="date"[^>]*required/);
+    assert.doesNotMatch(addText, /name="time"[^>]*required/);
+
+    const editRes = await globalThis.fetch(baseURL + "/admin/djs/edit/1", {
+      headers: { cookie: adminCookie },
+    });
+    const editText = await editRes.text();
+    assert.equal((editText.match(/data-required/g) || []).length, 1);
+    assert.match(editText, /name="date"[^>]*required/);
+    assert.doesNotMatch(editText, /name="time"[^>]*required/);
   });
 
   it("bulk adds a valid DJ row with its genre", async () => {
@@ -1557,7 +1590,7 @@ describe("Admin bilingual record fields", () => {
     }
   });
 
-  it("rejects new records whose required name or DJ genre is blank in both languages", async () => {
+  it("rejects new records whose required name is blank in both languages", async () => {
     const before = {
       [drinksPath]: fs.readFileSync(drinksPath, "utf-8"),
       [djsPath]: fs.readFileSync(djsPath, "utf-8"),
@@ -1568,7 +1601,6 @@ describe("Admin bilingual record fields", () => {
       const cases = [
         ["/admin/drinks", { id: "0", name: "", name_fi: "", category: "cocktails", price: "9" }, /Name is required/],
         ["/admin/djs", { id: "0", name: "", name_fi: "", genre: "House", date: "25/12/2027", time: "22:00" }, /Name is required/],
-        ["/admin/djs", { id: "0", name: "No Genre DJ", name_fi: "", genre: "   ", genre_fi: "", date: "25/12/2027", time: "22:00" }, /Genre is required/],
         ["/admin/artists", { id: "0", name: "", name_fi: "   ", bio: "Bio" }, /Name is required/],
         ["/admin/art", { id: "0", name: "", name_fi: "", description: "Desc" }, /Name is required/],
       ];
@@ -1587,7 +1619,7 @@ describe("Admin bilingual record fields", () => {
     }
   });
 
-  it("rejects edits that clear a required name or DJ genre to blank in both languages", async () => {
+  it("rejects edits that clear a required name to blank in both languages", async () => {
     const before = {
       [drinksPath]: fs.readFileSync(drinksPath, "utf-8"),
       [djsPath]: fs.readFileSync(djsPath, "utf-8"),
@@ -1598,7 +1630,6 @@ describe("Admin bilingual record fields", () => {
       const cases = [
         ["/admin/drinks", { id: "1", name: "", name_fi: "", description: "x", description_fi: "", category: "cocktails", price: "9" }, /Name is required/],
         ["/admin/djs", { id: "1", name: "", name_fi: "", genre: "House", genre_fi: "", date: "20/06/2026", time: "20:00" }, /Name is required/],
-        ["/admin/djs", { id: "1", name: "DJ Solstice", name_fi: "", genre: "", genre_fi: "", date: "20/06/2026", time: "20:00" }, /Genre is required/],
         ["/admin/artists", { id: "1", name: "", name_fi: "", bio: "x" }, /Name is required/],
         ["/admin/art", { id: "1", name: "", name_fi: "", description: "x" }, /Name is required/],
       ];
@@ -1614,6 +1645,52 @@ describe("Admin bilingual record fields", () => {
       for (const [file, content] of Object.entries(before)) {
         fs.writeFileSync(file, content);
       }
+    }
+  });
+
+  it("creates and edits a DJ with only name and date, leaving time, genre and bio optional", async () => {
+    const backup = fs.readFileSync(djsPath, "utf-8");
+    try {
+      const addRes = await postForm("/admin/djs", {
+        id: "0",
+        name: "Minimal DJ",
+        date: "21/06/2027",
+      });
+      assert.equal(addRes.status, 200);
+      assert.match(addRes.text, /Minimal DJ/);
+      let djs = JSON.parse(fs.readFileSync(djsPath, "utf-8"));
+      const created = djs.find((d) => d.name === "Minimal DJ");
+      assert.ok(created);
+      assert.equal(created.date, "2027-06-21");
+      assert.equal(created.genre || "", "");
+      assert.equal(created.time || "", "");
+      assert.equal(created.bio || "", "");
+
+      const publicDjs = await fetch("/djs");
+      assert.match(publicDjs.text, /Minimal DJ/);
+
+      const editRes = await postForm("/admin/djs", {
+        id: String(created.id),
+        name: "Minimal DJ Edited",
+        name_fi: "",
+        genre: "",
+        genre_fi: "",
+        date: "22/06/2027",
+        time: "",
+        bio: "",
+        bio_fi: "",
+      });
+      assert.equal(editRes.status, 200);
+      assert.match(editRes.text, /Minimal DJ Edited/);
+      djs = JSON.parse(fs.readFileSync(djsPath, "utf-8"));
+      const edited = djs.find((d) => d.id === created.id);
+      assert.equal(edited.name, "Minimal DJ Edited");
+      assert.equal(edited.date, "2027-06-22");
+      assert.equal(edited.genre, "");
+      assert.equal(edited.time, "");
+      assert.equal(edited.bio, "");
+    } finally {
+      fs.writeFileSync(djsPath, backup);
     }
   });
 

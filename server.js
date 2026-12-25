@@ -1350,8 +1350,8 @@ app.get("/admin/djs", requireRole("master", "dj"), asyncHandler(async (req, res)
   <p class="muted" style="font-size:0.75rem;margin-bottom:0.75rem;line-height:1.5">
     Paste one DJ per line.<br>
     Format: <code>name | date | time | genre | bio</code><br>
-    <code>name</code>, <code>date</code> (dd/mm/yyyy) and <code>genre</code> are required;
-    <code>time</code> and <code>bio</code> are optional.<br>
+    <code>name</code> and <code>date</code> (dd/mm/yyyy) are required;
+    <code>time</code>, <code>genre</code> and <code>bio</code> are optional.<br>
     Example: <code>DJ Solstice | 20/06/2026 | 22:00 | Deep House | Berlin-trained selector</code>
   </p>
   <form hx-post="/admin/djs/bulk" hx-target="#dj-admin-list" hx-swap="innerHTML"
@@ -1367,11 +1367,11 @@ app.get("/admin/djs", requireRole("master", "dj"), asyncHandler(async (req, res)
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
     ${formTextFieldsHtml([
       { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name", required: true },
-      { name: "genre", label: "Genre", placeholderEn: "Genre", placeholderFi: "Finnish genre", required: true },
+      { name: "genre", label: "Genre", placeholderEn: "Genre", placeholderFi: "Finnish genre" },
       { name: "bio", label: "Short bio", placeholderEn: "Short bio", placeholderFi: "Finnish bio" },
     ])}
     <input name="date" type="text" placeholder="dd/mm/yyyy" class="input" required>
-    <input name="time" type="time" class="input" required>
+    <input name="time" type="time" class="input">
     <input type="file" name="image" accept="image/*" class="input">
     <input type="hidden" name="id" value="0">
     <button class="btn">Add</button>
@@ -1389,7 +1389,7 @@ app.post("/admin/djs", requireRole("master", "dj"), upload.single("image"), asyn
   if (!parsedDate) {
     return res.status(400).send(`<p style="color:#E85D04">Invalid date — use dd/mm/yyyy.</p>`);
   }
-  const requiredError = requiredTextError(req.body, [["name", "Name"], ["genre", "Genre"]]);
+  const requiredError = requiredTextError(req.body, [["name", "Name"]]);
   if (requiredError) return res.status(400).send(`<p style="color:#E85D04">${requiredError}</p>`);
 
   const existing = +id > 0 ? djs.find((d) => d.id === +id) : null;
@@ -1427,7 +1427,7 @@ function parseBulkDJs(text) {
     if (!line) continue;
     const [name = "", date = "", time = "", genre = "", bio = ""] = line.split("|").map((s) => (s || "").trim());
     const parsed = parseEUDate(date);
-    if (!name || !parsed || !genre) {
+    if (!name || !parsed) {
       skipped++;
       continue;
     }
@@ -1509,10 +1509,10 @@ app.get("/admin/djs/edit/:id", requireRole("master", "dj"), asyncHandler(async (
     <input type="hidden" name="id" value="${d.id}">
     ${formTextFieldsHtml([
       { name: "name", label: "Name", valueEn: editTextField(d, "name", "en", null), valueFi: editTextField(d, "name", "fi", null), required: true },
-      { name: "genre", label: "Genre", valueEn: editTextField(d, "genre", "en", null), valueFi: editTextField(d, "genre", "fi", null), required: true },
+      { name: "genre", label: "Genre", valueEn: editTextField(d, "genre", "en", null), valueFi: editTextField(d, "genre", "fi", null) },
       { name: "bio", label: "Short bio", valueEn: editTextField(d, "bio", "en", null), valueFi: editTextField(d, "bio", "fi", null) },
     ])}
-    <input name="date" type="text" placeholder="dd/mm/yyyy" value="${formatEUDate(d.date)}" class="input" style="width:140px">
+    <input name="date" type="text" placeholder="dd/mm/yyyy" value="${formatEUDate(d.date)}" class="input" style="width:140px" required>
     <input name="time" type="time" value="${d.time}" class="input" style="width:110px">
     <input type="file" name="image" accept="image/*" class="input">
     ${d.image ? `<span class="muted" style="font-size:0.7rem">Current: ${d.image}</span>` : ""}
