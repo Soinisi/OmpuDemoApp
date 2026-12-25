@@ -42,7 +42,7 @@ ADMIN_PASSWORD=yourpass node server.js
 - Admin forms submit via htmx for inline updates; each form targets its own row/card
 - Admin edit forms use surgical row-level swaps (`hx-target="#id-N" hx-swap="outerHTML"`), not full-list `innerHTML`
 - Colors: orange `#E85D04`, black `#0D0D0D`, card `#1A1A1A`, text `#F5F5F5`, muted `#A0A0A0`
-- `public/` is static; `style.css` and `app.js` live there
+- `public/` is static; `style.css`, `app.js`, and `admin.js` live there
 - Images blend via CSS: grayscale, low opacity/brightness, organic border-radius — no hard edges
 - **Price handling:** stored as float internally; input `type="text"` accepts `8.5` or `8,5` via `parsePrice()`; display via `formatPrice()` — comma separator, 2 decimal places (`€8,50`), whole numbers no trailing zeros (`€8`)
 - **Date handling (DJs):** stored as `yyyy-mm-dd`; admin input `dd/mm/yyyy` text field via `parseEUDate()`/`formatEUDate()`; public display via `toLocaleDateString(lang === "fi" ? "fi-FI" : "en-GB", ...)`
@@ -107,7 +107,7 @@ ADMIN_PASSWORD=yourpass node server.js
 - Don't commit `site.json` changes — inline backup/restore in tests that modify it
 
 ## Tests
-- Node built-in test runner: `npm test` — 89 tests across 15 suites
+- Node built-in test runner: `npm test` — 91 tests across 15 suites
 - `findRowId(html, prefix, name)` helper — finds an item's DOM id by scanning for the row id attribute before the name text
 - Inline backup/restore pattern: read file before POST, `fs.writeFileSync` after assertions — prevents test artifacts
 - Top-level `after` hook restores all data files as safety net

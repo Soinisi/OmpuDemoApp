@@ -78,4 +78,4 @@ See [docs/releasing.md](docs/releasing.md) for the release process.
 
 ## Tech
 
-Express, multer, htmx (CDN), vanilla CSS, ~60 lines vanilla JS.
+Express, multer, htmx (CDN), vanilla CSS, ~200 lines vanilla JS.
