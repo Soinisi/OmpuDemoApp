@@ -74,6 +74,8 @@ Uses Node's built-in test runner. Covers all public pages, language switching, a
 
 Full changes can be validated end-to-end with the local [`no-mistakes`](https://kunchenguid.github.io/no-mistakes/) gate: commit on a feature branch, then `no-mistakes axi run --intent "..."` (review, test, document, lint, push, PR, CI). See `AGENTS.md` → Quality gate.
 
+See [docs/releasing.md](docs/releasing.md) for the release process.
+
 ## Tech
 
 Express, multer, htmx (CDN), vanilla CSS, ~60 lines vanilla JS.
