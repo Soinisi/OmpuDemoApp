@@ -1,4 +1,4 @@
-const { describe, it, before, after } = require("node:test");
+const { describe, it, before, after, mock } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const fs = require("node:fs");
@@ -127,6 +127,248 @@ describe("Public pages", () => {
     assert.match(text, /artist-item/);
     assert.match(text, /Emerge/);
     assert.match(text, /artwork-item/);
+  });
+});
+
+// --- Language support ---
+
+describe("Language support", () => {
+  const fi = { cookie: "ompu_lang=fi" };
+
+  it("defaults to English", async () => {
+    const { status, text } = await fetch("/");
+    assert.equal(status, 200);
+    assert.match(text, /<html lang="en">/);
+    assert.match(text, /The Room/);
+    assert.match(text, />Drinks</);
+    assert.match(text, />DJs</);
+    assert.match(text, />Art</);
+    assert.match(text, /href="\/lang\/fi\?next=%2F"/);
+  });
+
+  it("serves Finnish pages via language cookie", async () => {
+    const home = await fetch("/", { headers: fi });
+    assert.equal(home.status, 200);
+    assert.match(home.text, /<html lang="fi">/);
+    assert.match(home.text, /<title>Etusivu — ompu<\/title>/);
+    assert.match(home.text, />Juomat</);
+    assert.match(home.text, />Taide</);
+    assert.match(home.text, /Om&#39;pu/);
+    assert.match(home.text, /Me OM'PU olemme baari/);
+    assert.match(home.text, /Bingot/);
+    assert.match(home.text, /Yhteystiedot/);
+    assert.match(home.text, /Ompunniko@gmail\.com/);
+    assert.match(home.text, /0975356968/);
+    assert.match(home.text, /www\.facebook\.com\/ompu\.bar/);
+    assert.match(home.text, /Instagram: barompu/);
+    assert.match(home.text, /aria-label="Kieli"/);
+    // Values stored in data/site.json render as entered
+    assert.match(home.text, /Drinks\. Music\. After dark\./);
+    assert.match(home.text, /42 Vinyl Lane/);
+  });
+
+  it("switcher sets a long-lived root cookie and preserves the URL", async () => {
+    const res = await fetch("/lang/fi?next=/drinks", { redirect: "manual" });
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get("location"), "/drinks");
+    const setCookie = res.headers.get("set-cookie");
+    assert.match(setCookie, /ompu_lang=fi/);
+    assert.match(setCookie, /Path=\//i);
+    assert.match(setCookie, /Max-Age=31536000/);
+
+    const cookie = setCookie.split(";")[0];
+    const drinks = await fetch("/drinks", { headers: { cookie } });
+    assert.match(drinks.text, /<html lang="fi">/);
+    assert.match(drinks.text, /Olut, siideri ja muut/);
+    assert.match(drinks.text, /Väkevät viinat/);
+    assert.match(drinks.text, /Cocktailit/);
+    assert.match(drinks.text, /Draft IPA/);
+    assert.match(drinks.text, /Crafted\. No shortcuts\./);
+
+    const djs = await fetch("/djs", { headers: { cookie } });
+    assert.match(djs.text, /<html lang="fi">/);
+    assert.match(djs.text, /Ohjelma/);
+    assert.match(djs.text, /Tulossa/);
+    assert.match(djs.text, /Ei tulevia settejä/);
+    assert.match(djs.text, /Menneet setit/);
+    assert.match(djs.text, /The sound of ompu\./);
+
+    const art = await fetch("/art", { headers: { cookie } });
+    assert.match(art.text, /<html lang="fi">/);
+    assert.match(art.text, /Taiteilijat/);
+    assert.match(art.text, /Teokset/);
+    assert.match(art.text, /Elena Vos/);
+    assert.match(art.text, /Work exhibited inside the room\. Rotating monthly\./);
+  });
+
+  it("rejects open redirect targets in next", async () => {
+    for (const target of ["/\\evil.com", "/\t/evil.com", "/\n/evil.com", "//evil.com", "https://evil.com", "/.//evil.com", "/..//evil.com", "/%2e//evil.com", "/a/..//evil.com?x=1"]) {
+      const res = await fetch("/lang/fi?next=" + encodeURIComponent(target), { redirect: "manual" });
+      assert.equal(res.status, 302);
+      assert.equal(res.headers.get("location"), "/", JSON.stringify(target));
+    }
+    const ok = await fetch("/lang/fi?next=" + encodeURIComponent("/drinks?tab=1"), { redirect: "manual" });
+    assert.equal(ok.headers.get("location"), "/drinks?tab=1");
+  });
+
+  it("opts language switcher links out of htmx boosting", async () => {
+    const { text } = await fetch("/", { headers: fi });
+    assert.match(text, /<a [^>]*href="\/lang\/en\?[^"]*"[^>]*hx-boost="false"/);
+    assert.match(text, /<a [^>]*href="\/lang\/fi\?[^"]*"[^>]*hx-boost="false"/);
+  });
+
+  it("falls back to English for unknown language cookie", async () => {
+    const { status, text } = await fetch("/", { headers: { cookie: "ompu_lang=sv" } });
+    assert.equal(status, 200);
+    assert.match(text, /<html lang="en">/);
+    assert.match(text, /The Room/);
+    assert.doesNotMatch(text, /Bingot/);
+  });
+
+  it("handles malformed language cookies without errors", async () => {
+    for (const path of ["/", "/drinks", "/djs", "/art"]) {
+      const { status, text } = await fetch(path, { headers: { cookie: "ompu_lang=%E0%A4%A" } });
+      assert.equal(status, 200);
+      assert.match(text, /<html lang="en">/);
+    }
+  });
+
+  it("localizes htmx drink fragments via cookie", async () => {
+    const en = await fetch("/drinks?tab=0");
+    assert.equal(en.status, 200);
+    assert.match(en.text, /Beer/);
+    assert.match(en.text, /Cider/);
+    assert.match(en.text, /Others/);
+    assert.doesNotMatch(en.text, /<!DOCTYPE html>/);
+
+    const finnish = await fetch("/drinks?tab=0", { headers: fi });
+    assert.equal(finnish.status, 200);
+    assert.match(finnish.text, /Olut/);
+    assert.match(finnish.text, /Siideri/);
+    assert.match(finnish.text, /Muut/);
+    assert.match(finnish.text, /Draft IPA/);
+    assert.doesNotMatch(finnish.text, /<!DOCTYPE html>/);
+
+    const cocktails = await fetch("/drinks?tab=3", { headers: fi });
+    assert.match(cocktails.text, /Cocktailit/);
+    assert.match(cocktails.text, /Ompu Old Fashioned/);
+  });
+
+  it("keeps drink tab fragments in the rendered page language across cookie changes", async () => {
+    const fiPage = await fetch("/drinks", { headers: fi });
+    const fiTab = fiPage.text.match(/hx-get="(\/drinks\?tab=0[^"]*)"/);
+    assert.ok(fiTab);
+    const fiFragment = await fetch(fiTab[1], { headers: { cookie: "ompu_lang=en" } });
+    assert.equal(fiFragment.status, 200);
+    assert.match(fiFragment.text, /Olut/);
+    assert.doesNotMatch(fiFragment.text, /Beer/);
+
+    const enPage = await fetch("/drinks", { headers: { cookie: "ompu_lang=en" } });
+    const enTab = enPage.text.match(/hx-get="(\/drinks\?tab=0[^"]*)"/);
+    assert.ok(enTab);
+    const enFragment = await fetch(enTab[1], { headers: fi });
+    assert.equal(enFragment.status, 200);
+    assert.match(enFragment.text, /Beer/);
+    assert.doesNotMatch(enFragment.text, /Olut/);
+  });
+
+  it("localizes code-owned fallback texts in Finnish", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    try {
+      const site = JSON.parse(backup);
+      for (const key of [
+        "hero_tagline",
+        "hero_opening_hours",
+        "home_content",
+        "footer_hours",
+        "footer_address",
+        "footer_rule",
+        "drinks_subtitle",
+        "djs_subtitle",
+        "art_subtitle",
+      ]) site[key] = "";
+      fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
+
+      const home = await fetch("/", { headers: fi });
+      assert.match(home.text, /Juomat\. Musiikki\. Taide\./);
+      assert.match(home.text, /Ma–To 12–02, Pe 12–03, La 11–03, Su 11–02/);
+      assert.match(home.text, /Om&#39;pu/);
+      assert.match(home.text, /Me OM'PU olemme baari/);
+      assert.match(home.text, /Bingot/);
+      assert.match(home.text, /Yhteystiedot/);
+      assert.equal((home.text.match(/<p class="section-text">/g) || []).length, 3);
+      assert.match(home.text, /Siltasaarenkatu 15/);
+      assert.match(home.text, /Vain 18\+/);
+
+      const drinks = await fetch("/drinks", { headers: fi });
+      assert.match(drinks.text, /Kaikenlaisia juomia\. Hanassa on Olvia, Sandelsia ja Westonsia\./);
+      const djs = await fetch("/djs", { headers: fi });
+      assert.match(djs.text, /Ompun soundi\./);
+      const art = await fetch("/art", { headers: fi });
+      assert.match(art.text, /Om'pu galleria\./);
+
+      const en = await fetch("/");
+      assert.match(en.text, /Drinks\. Music\. After dark\./);
+      assert.match(en.text, /The Room/);
+      const enDrinks = await fetch("/drinks");
+      assert.match(enDrinks.text, /Crafted\. No shortcuts\./);
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("leaves admin UI in English even with Finnish cookie", async () => {
+    const login = await fetch("/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", cookie: "ompu_lang=fi" },
+      body: "password=" + TEST_PW,
+    });
+    const adminCookie = login.headers.get("set-cookie").split(";")[0] + "; ompu_lang=fi";
+    const res = await fetch("/admin/drinks", { headers: { cookie: adminCookie } });
+    assert.equal(res.status, 200);
+    assert.match(res.text, /<html lang="en">/);
+    assert.match(res.text, /Manage Drinks/);
+    assert.match(res.text, /Ompu Old Fashioned/);
+    assert.doesNotMatch(res.text, /Juomat/);
+
+    const loginPage = await fetch("/admin", { headers: { cookie: "ompu_lang=fi" } });
+    assert.match(loginPage.text, /<html lang="en">/);
+    assert.match(loginPage.text, /Password/);
+  });
+});
+
+describe("Public DJ lineup date boundary", () => {
+  const fixture = [
+    { id: 101, name: "Yesterday DJ", genre: "Test", date: "2026-06-19", time: "21:00", bio: "x" },
+    { id: 102, name: "Today DJ", genre: "Test", date: "2026-06-20", time: "21:00", bio: "x" },
+    { id: 103, name: "Tomorrow DJ", genre: "Test", date: "2026-06-21", time: "21:00", bio: "x" },
+  ];
+
+  before(() => {
+    fs.writeFileSync(djsPath, JSON.stringify(fixture));
+  });
+
+  after(() => {
+    fs.writeFileSync(djsPath, djsBackup);
+  });
+
+  it("keeps today's DJ in Upcoming throughout the current local day", async () => {
+    for (const [h, m, sec] of [[0, 0, 1], [12, 0, 0], [23, 59, 59]]) {
+      mock.timers.enable({ apis: ["Date"], now: new Date(2026, 5, 20, h, m, sec) });
+      try {
+        const { status, text } = await fetch("/djs");
+        assert.equal(status, 200);
+        const pastIndex = text.indexOf("Past Sets");
+        const todayIndex = text.indexOf("Today DJ");
+        assert.notEqual(todayIndex, -1, "today's DJ is rendered");
+        assert.ok(pastIndex !== -1, "past section is rendered");
+        assert.ok(todayIndex < pastIndex, `today's DJ should be upcoming at ${h}:${m}:${sec}`);
+        assert.ok(text.indexOf("Tomorrow DJ") < pastIndex, "tomorrow's DJ should be upcoming");
+        assert.ok(text.indexOf("Yesterday DJ") > pastIndex, "yesterday's DJ should be past");
+      } finally {
+        mock.timers.reset();
+      }
+    }
   });
 });
 

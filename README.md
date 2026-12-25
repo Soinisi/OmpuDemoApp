@@ -32,10 +32,11 @@ Local admin changes write to tracked files in `data/` and `public/images/`, so y
 ## How it works
 
 - **One file backend** — `server.js` is the whole app. Routes return HTML fragments as template literals.
-- **htmx** — `hx-boost` on the body makes all navigation feel like an SPA. Drink tabs and admin forms submit via `hx-get`/`hx-post` with no full reloads.
+- **htmx** — `hx-boost` on the body makes most navigation feel like an SPA. Drink tabs and admin forms submit via `hx-get`/`hx-post` with no full reloads.
 - **Data** — drinks, DJs, artworks, artists, and site settings live as JSON files in `data/`. Admin panel writes changes back with `fs.writeFileSync`. No database.
 - **Images** — upload via admin forms (multer). Stored in `public/images/` locally. Displayed blended: grayscale, low opacity, organic shapes.
 - **Auth** — signed HMAC cookie carrying a role. Three roles via passwords: `ADMIN_PASSWORD` (master), `DJ_PASSWORD` (DJs only), `ART_PASSWORD` (art only).
+- **Languages** — public pages switch between English (default) and Finnish via the EN/FI nav switcher, stored in the `ompu_lang` cookie. Admin stays in English; stored content values render as entered.
 - **Backups** — every admin login auto-snapshots all JSON data to Netlify Blobs. Last 50 kept. Restore from `/admin/site`. Local mode skips backups.
 - **Netlify** — production admin changes use Netlify Blobs for persistent data and uploaded images.
 
@@ -59,6 +60,8 @@ Store isolation is automatic: if the request hostname contains `--` (all non-pro
 
 3. Push to GitHub. Netlify installs dependencies and deploys automatically.
 
+Netlify skips production builds when a change touches only non-runtime files (docs, tests, meta files). Changes to `server.js`, `netlify/`, `public/`, `data/`, `package.json`, `package-lock.json`, or `netlify.toml` still build and deploy.
+
 Production data is independent from git. The first Netlify request seeds Blob storage from the committed JSON files if Blobs are empty. After that, `/admin` edits in production update Netlify Blobs and are not overwritten by later deploys.
 
 ## Tests
@@ -67,10 +70,12 @@ Production data is independent from git. The first Netlify request seeds Blob st
 npm test
 ```
 
-Uses Node's built-in test runner. 50 tests cover all public pages, admin CRUD, and role-based auth.
+Uses Node's built-in test runner. Covers all public pages, language switching, admin CRUD, role-based auth, and the Netlify build ignore rule.
 
 Full changes can be validated end-to-end with the local [`no-mistakes`](https://kunchenguid.github.io/no-mistakes/) gate: commit on a feature branch, then `no-mistakes axi run --intent "..."` (review, test, document, lint, push, PR, CI). See `AGENTS.md` → Quality gate.
 
+See [docs/releasing.md](docs/releasing.md) for the release process.
+
 ## Tech
 
-Express, multer, htmx (CDN), vanilla CSS, ~50 lines vanilla JS.
+Express, multer, htmx (CDN), vanilla CSS, ~60 lines vanilla JS.
