@@ -32,7 +32,7 @@ Local admin changes write to tracked files in `data/` and `public/images/`, so y
 ## How it works
 
 - **One file backend** — `server.js` is the whole app. Routes return HTML fragments as template literals.
-- **htmx** — `hx-boost` on the body makes all navigation feel like an SPA. Drink tabs and admin forms submit via `hx-get`/`hx-post` with no full reloads.
+- **htmx** — `hx-boost` on the body makes most navigation feel like an SPA. Drink tabs and admin forms submit via `hx-get`/`hx-post` with no full reloads.
 - **Data** — drinks, DJs, artworks, artists, and site settings live as JSON files in `data/`. Admin panel writes changes back with `fs.writeFileSync`. No database.
 - **Images** — upload via admin forms (multer). Stored in `public/images/` locally. Displayed blended: grayscale, low opacity, organic shapes.
 - **Auth** — signed HMAC cookie carrying a role. Three roles via passwords: `ADMIN_PASSWORD` (master), `DJ_PASSWORD` (DJs only), `ART_PASSWORD` (art only).
