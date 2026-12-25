@@ -1,4 +1,4 @@
-const { describe, it, before, after } = require("node:test");
+const { describe, it, before, after, mock } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
 const fs = require("node:fs");
@@ -127,6 +127,41 @@ describe("Public pages", () => {
     assert.match(text, /artist-item/);
     assert.match(text, /Emerge/);
     assert.match(text, /artwork-item/);
+  });
+});
+
+describe("Public DJ lineup date boundary", () => {
+  const fixture = [
+    { id: 101, name: "Yesterday DJ", genre: "Test", date: "2026-06-19", time: "21:00", bio: "x" },
+    { id: 102, name: "Today DJ", genre: "Test", date: "2026-06-20", time: "21:00", bio: "x" },
+    { id: 103, name: "Tomorrow DJ", genre: "Test", date: "2026-06-21", time: "21:00", bio: "x" },
+  ];
+
+  before(() => {
+    fs.writeFileSync(djsPath, JSON.stringify(fixture));
+  });
+
+  after(() => {
+    fs.writeFileSync(djsPath, djsBackup);
+  });
+
+  it("keeps today's DJ in Upcoming throughout the current local day", async () => {
+    for (const [h, m, sec] of [[0, 0, 1], [12, 0, 0], [23, 59, 59]]) {
+      mock.timers.enable({ apis: ["Date"], now: new Date(2026, 5, 20, h, m, sec) });
+      try {
+        const { status, text } = await fetch("/djs");
+        assert.equal(status, 200);
+        const pastIndex = text.indexOf("Past Sets");
+        const todayIndex = text.indexOf("Today DJ");
+        assert.notEqual(todayIndex, -1, "today's DJ is rendered");
+        assert.ok(pastIndex !== -1, "past section is rendered");
+        assert.ok(todayIndex < pastIndex, `today's DJ should be upcoming at ${h}:${m}:${sec}`);
+        assert.ok(text.indexOf("Tomorrow DJ") < pastIndex, "tomorrow's DJ should be upcoming");
+        assert.ok(text.indexOf("Yesterday DJ") > pastIndex, "yesterday's DJ should be past");
+      } finally {
+        mock.timers.reset();
+      }
+    }
   });
 });
 
