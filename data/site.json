@@ -1,12 +1,21 @@
 {
   "hero_image": "1781381122768-Gemini_Generated_Image_txi8p5txi8p5txi8.png",
   "hero_tagline": "Drinks. Music. After dark.",
+  "hero_tagline_fi": "Juomat. Musiikki. Taide.",
   "hero_opening_hours": "THU–SAT 20:00–02:00",
-  "home_content": "",
+  "hero_opening_hours_fi": "Ma–To 12–02, Pe 12–03, La 11–03, Su 11–02",
+  "home_content": "## The Room\nom'pu lives behind the old record shop on Vinyl Lane — you won't find a sign, just a warm orange glow spilling from under a heavy door. Step inside and the city disappears. Low ceilings, exposed brick, a wall of vinyl sleeves behind the bar. The sound system wasn't chosen — it was built. Warm, weighty, the kind that makes you feel bass in your chest before you hear it.\n\nThe bar itself is a single slab of blackened oak. Behind it, shelves climb to the ceiling — bottles backlit in amber. No TVs. No fruit machines. No neon signs screaming for attention. Just a room that knows exactly what it is and doesn't need to explain itself.\n\n## The Drinks\nEvery cocktail on the menu was built in this room, for this room. No borrowed recipes, no crowd-pleasing sugar bombs. The Old Fashioned is smoked with hickory. The Margarita runs black from activated charcoal. The Sour changes with the season — whatever fruit is worth using that week.\n\nBeer comes from breweries within fifty kilometres. Wine is natural, funky, alive — poured by people who can tell you the grower's name. If you want a vodka soda you can have one, but nobody's going to pretend it's a good idea.\n\n[See the full menu →](/drinks)\n\n## The Sound\nMusic here isn't background — it's half the reason people come. Thursdays lean deep and hypnotic. Fridays stretch from funk to Afrobeat to whatever the selector pulled from a crate that afternoon. Saturdays go late — minimal, dub, the kind of techno that feels like a pulse rather than a song.\n\nAll vinyl. No laptops. No playlists. Every DJ who plays here knows the room — knows how the sound fills the low corners, knows when to let the track breathe and when to push. Some nights you'll hear records that haven't been pressed since 1978. Some nights you'll hear things you can't find anywhere.\n\n[See who's playing →](/djs)\n\n## The Rules\n<strong>30+ only.</strong> Not a gimmick — just the kind of room we want. No ID, no entry. <strong>No photography.</strong> What happens here stays in the low light. <strong>No large groups.</strong> Four people max; six if you book ahead. <strong>No shouting across the bar.</strong> You're three feet from the bartender — use your voice.\n\n## Find Us\n42 Vinyl Lane — walk past the record shop, turn left at the courtyard, look for the orange light under the door. Knock twice.\n\nThursday to Saturday, 20:00 until late. No reservations except for groups of four to six — email room@ompu.bar at least 48 hours ahead.",
+  "home_content_fi": "## Om'pu\nMe OM'PU olemme baari, joka on toiminut Kallion sydämessä yli 30 vuotta – aivan kirkon juurella Siltasaarenkadulla. Meissä yhdistyvät musiikki, taide ja hauskuus. DJ-settejä torstaista sunnuntaihin ja muutenkin letkeillä viboilla. Om'pussa on myös taidegalleria, jonka näyttelyt vaihtuvat joka kuukausi. Baarista löytyy myös flipperi sekä monia lautapelejä. Hassuttelu tiistaisin: juomat koko päivän ja illan häppärihinnoilla (III/IV/kossuvissy 5,5 €). Takahuonetta voi varata, jos haluaa bilettää baarissa frendien kanssa.\n\n## Bingot\nSupersuositut bingot tiistaisin klo 17 ja sunnuntaisin klo 13. Juontajina jo legendaariset Hilu, Silja ja Mikko.\n\n## Yhteystiedot\nOmpunniko@gmail.com | 0975356968 | www.facebook.com/ompu.bar | Instagram: barompu",
   "footer_hours": "Thu–Sat 20:00–02:00",
+  "footer_hours_fi": "Ma–To 12–02, Pe 12–03, La 11–03, Su 11–02",
   "footer_address": "42 Vinyl Lane",
+  "footer_address_fi": "Siltasaarenkatu 15",
   "footer_rule": "30+ only",
+  "footer_rule_fi": "Vain 18+",
   "drinks_subtitle": "Crafted. No shortcuts.",
+  "drinks_subtitle_fi": "Kaikenlaisia juomia. Hanassa on Olvia, Sandelsia ja Westonsia.",
   "djs_subtitle": "The sound of ompu.",
-  "art_subtitle": "Work exhibited inside the room. Rotating monthly."
+  "djs_subtitle_fi": "Ompun soundi.",
+  "art_subtitle": "Work exhibited inside the room. Rotating monthly.",
+  "art_subtitle_fi": "Om'pu galleria."
 }

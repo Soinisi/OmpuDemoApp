@@ -30,9 +30,10 @@ ADMIN_PASSWORD=yourpass node server.js
 - Generic persistence: `loadData(name)` reads from blob or disk, seeds bundled JSON if blob empty
 - `saveData(name, data)` writes to blob (`setJSON`) or `fs.writeFileSync`
 - Wrappers: `loadDrinks()`, `saveDrinks(data)`, etc. — all route through `loadData`/`saveData`
+- Bilingual texts: English is stored in the existing field, optional Finnish in `<field>_fi` (site texts and record text fields). Resolution: active language if non-blank, else the other language if non-blank, else empty. A legacy object without `<field>_fi` treats a non-blank shared field as both languages; if the legacy site field is blank, `siteText()` falls back to the bundled `data/site.json` seed values. Explicitly saving both languages blank renders empty. Editable site default texts live in `data/site.json`; `server.js` only keeps code-owned UI chrome strings in `STRINGS`.
 - Images: `saveUploadedImage(file)` → returns filename; `removeImage(filename)` cleans up
 - Multer switches `diskStorage` (local) vs `memoryStorage` (blobs) based on `USE_BLOBS`
-- Seed data in `data/*.json` is only used on first deploy if blob store is empty; never overwrites production data
+- Seed data in `data/*.json` is used on first deploy if blob store is empty and never overwrites production data; bundled `data/site.json` also provides the language fallback texts for legacy site blobs missing blank fields
 
 ## Conventions
 - **Mobile-first:** mobile display and correctness are top priorities, not just first-view order — treat a portrait phone viewport as the primary layout and verify it renders correctly (layout, no horizontal overflow, touch-friendly controls, responsive sizing) before adapting for larger screens
@@ -41,12 +42,13 @@ ADMIN_PASSWORD=yourpass node server.js
 - Admin forms submit via htmx for inline updates; each form targets its own row/card
 - Admin edit forms use surgical row-level swaps (`hx-target="#id-N" hx-swap="outerHTML"`), not full-list `innerHTML`
 - Colors: orange `#E85D04`, black `#0D0D0D`, card `#1A1A1A`, text `#F5F5F5`, muted `#A0A0A0`
-- `public/` is static; `style.css` and `app.js` live there
+- `public/` is static; `style.css`, `app.js`, and `admin.js` live there
 - Images blend via CSS: grayscale, low opacity/brightness, organic border-radius — no hard edges
 - **Price handling:** stored as float internally; input `type="text"` accepts `8.5` or `8,5` via `parsePrice()`; display via `formatPrice()` — comma separator, 2 decimal places (`€8,50`), whole numbers no trailing zeros (`€8`)
 - **Date handling (DJs):** stored as `yyyy-mm-dd`; admin input `dd/mm/yyyy` text field via `parseEUDate()`/`formatEUDate()`; public display via `toLocaleDateString(lang === "fi" ? "fi-FI" : "en-GB", ...)`
 - **Admin dropdowns:** `categoryDropdown(selected)` helper generates `<select>` options to avoid duplication
-- **Homepage content:** `site.home_content` is mini-markdown — `## ` headings become `<section>` blocks, a `[label](url)` line becomes a link (rendered by `renderHomeContent()`)
+- **Homepage content:** `site.home_content` (EN) and `site.home_content_fi` (FI, optional) are mini-markdown — `## ` headings become `<section>` blocks, a `[label](url)` line becomes a link (rendered by `renderHomeContent()`)
+- **Admin bilingual fields:** each editable text field renders an EN/FI toggle editing one shared box; hidden inputs submit `<field>` and `<field>_fi`; inline status shows inherited/shared state (`Shared: FI inherits EN`); site sections swap only their own section with inline `Saved` via `/admin.js` and `public/style.css`
 
 ## Routes
 | Path | Purpose |
@@ -105,7 +107,7 @@ ADMIN_PASSWORD=yourpass node server.js
 - Don't commit `site.json` changes — inline backup/restore in tests that modify it
 
 ## Tests
-- Node built-in test runner: `npm test` — 70 tests across 12 suites
+- Node built-in test runner: `npm test` — 94 tests across 15 suites
 - `findRowId(html, prefix, name)` helper — finds an item's DOM id by scanning for the row id attribute before the name text
 - Inline backup/restore pattern: read file before POST, `fs.writeFileSync` after assertions — prevents test artifacts
 - Top-level `after` hook restores all data files as safety net

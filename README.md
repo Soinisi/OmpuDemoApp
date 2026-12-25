@@ -36,7 +36,7 @@ Local admin changes write to tracked files in `data/` and `public/images/`, so y
 - **Data** — drinks, DJs, artworks, artists, and site settings live as JSON files in `data/`. Admin panel writes changes back with `fs.writeFileSync`. No database.
 - **Images** — upload via admin forms (multer). Stored in `public/images/` locally. Displayed blended: grayscale, low opacity, organic shapes.
 - **Auth** — signed HMAC cookie carrying a role. Three roles via passwords: `ADMIN_PASSWORD` (master), `DJ_PASSWORD` (DJs only), `ART_PASSWORD` (art only).
-- **Languages** — public pages switch between English (default) and Finnish via the EN/FI nav switcher, stored in the `ompu_lang` cookie. Admin stays in English; stored content values render as entered.
+- **Languages** — public pages switch between English (default) and Finnish via the EN/FI nav switcher, stored in the `ompu_lang` cookie. Admin stays in English. Every admin-editable text field has a per-field EN/FI toggle editing the same box; English lives in the existing field and Finnish in an optional `_fi` sibling (e.g. `hero_tagline_fi`, `name_fi`). A blank language inherits the other; both blank renders empty. Editable site default texts live in `data/site.json` for both languages rather than in code; code-owned UI labels stay in `server.js`.
 - **Backups** — every admin login auto-snapshots all JSON data to Netlify Blobs. Last 50 kept. Restore from `/admin/site`. Local mode skips backups.
 - **Netlify** — production admin changes use Netlify Blobs for persistent data and uploaded images.
 
@@ -70,7 +70,7 @@ Production data is independent from git. The first Netlify request seeds Blob st
 npm test
 ```
 
-Uses Node's built-in test runner. Covers all public pages, language switching, admin CRUD, role-based auth, and the Netlify build ignore rule.
+Uses Node's built-in test runner. Covers all public pages, language switching, bilingual admin editing/fallback, backups, admin CRUD, role-based auth, mobile admin layout, and the Netlify build ignore rule.
 
 Full changes can be validated end-to-end with the local [`no-mistakes`](https://kunchenguid.github.io/no-mistakes/) gate: commit on a feature branch, then `no-mistakes axi run --intent "..."` (review, test, document, lint, push, PR, CI). See `AGENTS.md` → Quality gate.
 
@@ -78,4 +78,4 @@ See [docs/releasing.md](docs/releasing.md) for the release process.
 
 ## Tech
 
-Express, multer, htmx (CDN), vanilla CSS, ~60 lines vanilla JS.
+Express, multer, htmx (CDN), vanilla CSS, ~200 lines vanilla JS.
