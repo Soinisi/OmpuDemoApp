@@ -1350,8 +1350,8 @@ app.get("/admin/djs", requireRole("master", "dj"), asyncHandler(async (req, res)
   <p class="muted" style="font-size:0.75rem;margin-bottom:0.75rem;line-height:1.5">
     Paste one DJ per line.<br>
     Format: <code>name | date | time | genre | bio</code><br>
-    <code>name</code> and <code>date</code> (dd/mm/yyyy) are required;
-    <code>time</code>, <code>genre</code> and <code>bio</code> are optional.<br>
+    <code>name</code>, <code>date</code> (dd/mm/yyyy) and <code>genre</code> are required;
+    <code>time</code> and <code>bio</code> are optional.<br>
     Example: <code>DJ Solstice | 20/06/2026 | 22:00 | Deep House | Berlin-trained selector</code>
   </p>
   <form hx-post="/admin/djs/bulk" hx-target="#dj-admin-list" hx-swap="innerHTML"
@@ -1427,7 +1427,7 @@ function parseBulkDJs(text) {
     if (!line) continue;
     const [name = "", date = "", time = "", genre = "", bio = ""] = line.split("|").map((s) => (s || "").trim());
     const parsed = parseEUDate(date);
-    if (!name || !parsed) {
+    if (!name || !parsed || !genre) {
       skipped++;
       continue;
     }

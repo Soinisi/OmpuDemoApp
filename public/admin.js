@@ -121,10 +121,9 @@
 
   document.addEventListener("htmx:configRequest", function (e) {
     var elt = e.detail && e.detail.elt;
-    var form = elt && elt.closest ? elt.closest("form") : null;
-    if (!form) return;
-    syncForm(form);
-    if (!validateRequired(form)) e.preventDefault();
+    if (!elt || !elt.matches || !elt.matches("form")) return;
+    syncForm(elt);
+    if (!validateRequired(elt)) e.preventDefault();
   });
 
   document.addEventListener("reset", function (e) {

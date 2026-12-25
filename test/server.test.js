@@ -868,6 +868,58 @@ describe("Admin DJ CRUD", () => {
     assert.match(text, /Test Genre/);
     assert.match(text, /Added 1, skipped 3\./);
   });
+
+  it("bulk rejects rows with a blank genre", async () => {
+    const backup = fs.readFileSync(djsPath, "utf-8");
+    try {
+      const res = await globalThis.fetch(baseURL + "/admin/djs/bulk", {
+        method: "POST",
+        headers: {
+          "content-type": "application/x-www-form-urlencoded",
+          cookie: adminCookie,
+        },
+        body: new URLSearchParams({
+          dj_bulk: "No Genre DJ | 21/06/2027 | 22:00 |   | Bio",
+        }).toString(),
+      });
+      const text = await res.text();
+      assert.equal(res.status, 200);
+      assert.match(text, /Added 0, skipped 1\./);
+      assert.doesNotMatch(text, /No Genre DJ/);
+      const djs = JSON.parse(fs.readFileSync(djsPath, "utf-8"));
+      assert.equal(djs.some((d) => d.name === "No Genre DJ"), false);
+    } finally {
+      fs.writeFileSync(djsPath, backup);
+    }
+  });
+
+  it("bulk adds a valid DJ row with its genre", async () => {
+    const backup = fs.readFileSync(djsPath, "utf-8");
+    try {
+      const res = await globalThis.fetch(baseURL + "/admin/djs/bulk", {
+        method: "POST",
+        headers: {
+          "content-type": "application/x-www-form-urlencoded",
+          cookie: adminCookie,
+        },
+        body: new URLSearchParams({
+          dj_bulk: "Valid Bulk DJ | 21/06/2027 | 22:00 | House | Bio",
+        }).toString(),
+      });
+      const text = await res.text();
+      assert.equal(res.status, 200);
+      assert.match(text, /Added 1, skipped 0\./);
+      assert.match(text, /Valid Bulk DJ/);
+      assert.match(text, /House/);
+      const djs = JSON.parse(fs.readFileSync(djsPath, "utf-8"));
+      const saved = djs.find((d) => d.name === "Valid Bulk DJ");
+      assert.ok(saved);
+      assert.equal(saved.genre, "House");
+      assert.equal(saved.date, "2027-06-21");
+    } finally {
+      fs.writeFileSync(djsPath, backup);
+    }
+  });
 });
 
 // --- Admin Art CRUD ---
