@@ -344,10 +344,10 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
     const t = result.adminToggle;
     assert.equal(t.enValue, "Drinks. Music. After dark.");
     assert.equal(t.fiValue, "Juomat. Musiikki. Taide.");
-    assert.equal(t.clearedStatus, "Shared: FI inherits EN");
+    assert.equal(t.clearedStatus, "Shared: FI inherits EN — Finnish visitors see the English text while FI is blank.");
     assert.match(t.clearedPlaceholder, /^Inherits English: Drinks\. Music\. After dark\./);
     assert.equal(t.fiHiddenAfter, "Uusi fi");
-    assert.equal(t.typedStatus, "EN and FI set separately");
+    assert.equal(t.typedStatus, "EN and FI set separately — each language shows its own text.");
     assert.equal(t.enAfter, "Drinks. Music. After dark.");
     assert.equal(t.enHidden, "Drinks. Music. After dark.");
   });

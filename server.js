@@ -819,10 +819,10 @@ ${indent(body, 4)}
 function fieldLangStatus(en, fi) {
   const enSet = hasText(en);
   const fiSet = hasText(fi);
-  if (enSet && fiSet) return "EN and FI set separately";
-  if (enSet) return "Shared: FI inherits EN";
-  if (fiSet) return "Shared: EN inherits FI";
-  return "Both empty";
+  if (enSet && fiSet) return "EN and FI set separately — each language shows its own text.";
+  if (enSet) return "Shared: FI inherits EN — Finnish visitors see the English text while FI is blank.";
+  if (fiSet) return "Shared: EN inherits FI — English visitors see the Finnish text while EN is blank.";
+  return "Both empty — nothing is shown for this field.";
 }
 
 function fieldLangPlaceholder(en, fi, lang, fallback) {
@@ -951,6 +951,7 @@ function siteHeroImageSection(site, saved) {
   return `
 <div class="admin-add-form" id="site-hero-image">
   <h2>Hero Image${savedMarkHtml(saved)}</h2>
+  <p class="admin-help">This image sits behind the logo on the homepage. Upload a new file to replace it, or Remove to take it down.</p>
   ${site.hero_image ? `<p class="muted" style="margin-bottom:1rem"><img src="/images/${site.hero_image}" class="site-thumb"></p>` : ""}
   <form hx-post="/admin/site" hx-encoding="multipart/form-data" hx-target="#site-hero-image" hx-swap="outerHTML">
     <input type="file" name="image" accept="image/*" class="input">
@@ -967,6 +968,7 @@ function siteHeroSection(site, saved) {
   return `
 <div class="admin-add-form" id="site-hero">
   <h2>Hero Text</h2>
+  <p class="admin-help">The tagline is the short line under the logo. Opening hours appear below it — put each line on its own line.</p>
   <form hx-post="/admin/site/texts" hx-target="#site-hero" hx-swap="outerHTML">
     <div class="admin-field-stack">
       ${siteTextFieldsHtml(site, [
@@ -985,11 +987,12 @@ function siteHomeSection(site, saved) {
   return `
 <div class="admin-add-form" id="site-home">
   <h2>Homepage Content</h2>
-  <p class="muted" style="font-size:0.75rem;margin-bottom:0.75rem;line-height:1.5">
+  <p class="admin-help">
+    This is the main text visitors read on the homepage.<br>
     Lines starting with <code>## </code> become section headings.<br>
-    Separate paragraphs with a blank line.<br>
-    Use <code>[Label](URL)</code> to create a link.<br>
-    Any number of sections — add or remove freely.
+    Leave a blank line between paragraphs.<br>
+    Write a link as <code>[Link text](URL)</code>.<br>
+    Add or remove as many sections as you like.
   </p>
   <form hx-post="/admin/site/home" hx-target="#site-home" hx-swap="outerHTML">
     <div class="admin-field-stack admin-field-stack-wide">
@@ -1008,6 +1011,7 @@ function siteFooterSection(site, saved) {
   return `
 <div class="admin-add-form" id="site-footer">
   <h2>Footer &amp; Subtitles</h2>
+  <p class="admin-help">Footer Hours, Address and Rule appear at the bottom of every page. Drinks, DJs and Art subtitles appear under each page title. Leave a field blank to hide it.</p>
   <form hx-post="/admin/site/texts/footer" hx-target="#site-footer" hx-swap="outerHTML">
     <div class="admin-field-stack">
       ${siteTextFieldsHtml(site, [
@@ -1029,13 +1033,14 @@ function siteFooterSection(site, saved) {
 function sitePageBody(site) {
   return `
 <h1 class="page-title">Site</h1>
+<p class="admin-help">Edit the text and images visitors see on the public site. Each text field has <strong>EN</strong> / <strong>FI</strong> buttons to edit both languages in the same box — leave one blank to share the other; if both are blank, nothing is shown. Each section saves on its own, so unsaved edits in other sections stay safe.</p>
 ${siteHeroImageSection(site, false)}
 ${siteHeroSection(site, false)}
 ${siteHomeSection(site, false)}
 ${siteFooterSection(site, false)}
 <div class="admin-add-form">
   <h2>Backups</h2>
-  <p class="muted" style="font-size:0.75rem;margin-bottom:0.75rem;line-height:1.5">Auto-snapshot on every login. Last 50 kept.</p>
+  <p class="admin-help">A backup is saved automatically each time an admin logs in; the last 50 are kept. Download keeps a copy. Restore replaces all current drinks, DJs, artists, artworks and site text with that backup.</p>
   <div hx-get="/admin/backups" hx-trigger="load" hx-swap="innerHTML">
     <div class="spinner" style="margin:1rem auto"></div>
   </div>
@@ -1092,12 +1097,12 @@ app.post("/admin/site/home", requireRole("master"), asyncHandler(async (req, res
 // --- Backups ---
 
 app.get("/admin/backups", requireRole("master"), asyncHandler(async (_req, res) => {
-  if (!USE_BLOBS) return res.send('<p class="muted">No backups in local mode.</p>');
+  if (!USE_BLOBS) return res.send('<p class="muted">Backups are only available on Netlify. Locally, changes are saved directly in the data/ folder.</p>');
   const backupStore = getBackupStore();
-  if (!backupStore) return res.send('<p class="muted">Backups unavailable on preview deploys.</p>');
+  if (!backupStore) return res.send('<p class="muted">Backups are unavailable on preview deploys.</p>');
   const { blobs } = await backupStore.list();
   const keys = blobs.map((b) => b.key).sort().reverse();
-  if (!keys.length) return res.send('<p class="muted">No backups yet.</p>');
+  if (!keys.length) return res.send('<p class="muted">No backups yet — one is created the next time an admin logs in.</p>');
   res.send(`
     <div style="margin-top:0.75rem">
       ${keys
@@ -1183,6 +1188,7 @@ app.get("/admin/drinks", requireRole("master"), asyncHandler(async (req, res) =>
       "Admin — Drinks",
       `
 <h1 class="page-title">Drinks</h1>
+<p class="admin-help">Add, edit or delete drinks. Each text field has <strong>EN</strong> / <strong>FI</strong> buttons to edit both languages in the same box; a blank language shares the other. Name is required in English or Finnish. Description, price and image are optional.</p>
 <div id="drink-admin-list">
   ${adminDrinkList(drinks)}
 </div>
@@ -1342,17 +1348,19 @@ app.get("/admin/djs", requireRole("master", "dj"), asyncHandler(async (req, res)
       "Admin — DJs",
       `
 <h1 class="page-title">DJs</h1>
+<p class="admin-help">Add, edit or delete DJs. Each text field has <strong>EN</strong> / <strong>FI</strong> buttons to edit both languages in the same box; a blank language shares the other. Name and date (dd/mm/yyyy) are required. Time, genre and bio are optional.</p>
 <div id="dj-admin-list">
   ${adminDJList(djs)}
 </div>
 <div class="admin-add-form">
   <h2>Bulk Add</h2>
-  <p class="muted" style="font-size:0.75rem;margin-bottom:0.75rem;line-height:1.5">
-    Paste one DJ per line.<br>
+  <p class="admin-help">
+    Paste one DJ per line — one line for each DJ.<br>
     Format: <code>name | date | time | genre | bio</code><br>
-    <code>name</code> and <code>date</code> (dd/mm/yyyy) are required;
-    <code>time</code>, <code>genre</code> and <code>bio</code> are optional.<br>
-    Example: <code>DJ Solstice | 20/06/2026 | 22:00 | Deep House | Berlin-trained selector</code>
+    Only <code>name</code> and <code>date</code> (dd/mm/yyyy) are required;
+    <code>time</code>, <code>genre</code> and <code>bio</code> can be left empty.<br>
+    Example: <code>DJ Solstice | 20/06/2026 | 22:00 | Deep House | Berlin-trained selector</code><br>
+    Lines with a missing name or invalid date are skipped. Use Edit on a DJ afterwards to add Finnish text.
   </p>
   <form hx-post="/admin/djs/bulk" hx-target="#dj-admin-list" hx-swap="innerHTML"
         hx-on::after-request="this.reset()">
@@ -1548,6 +1556,7 @@ app.get("/admin/art", requireRole("master", "art"), asyncHandler(async (req, res
       "Admin — Art",
       `
 <h1 class="page-title">Art</h1>
+<p class="admin-help">Add, edit or delete artists and artworks. Each text field has <strong>EN</strong> / <strong>FI</strong> buttons to edit both languages in the same box; a blank language shares the other. Each item needs a name in English or Finnish; bios and descriptions are optional.</p>
 
 <h2 class="section-title">Artists</h2>
 <div id="artist-admin-list">

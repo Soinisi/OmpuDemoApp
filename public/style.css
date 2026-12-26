@@ -818,6 +818,18 @@ select.input {
   text-transform: none;
 }
 
+.admin-help {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0 0 1rem;
+  max-width: 720px;
+}
+
+.admin-help code {
+  color: var(--text);
+}
+
 .lang-field {
   display: flex;
   flex-direction: column;

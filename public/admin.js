@@ -2,10 +2,10 @@
   function statusText(en, fi) {
     var e = (en || "").trim() !== "";
     var f = (fi || "").trim() !== "";
-    if (e && f) return "EN and FI set separately";
-    if (e) return "Shared: FI inherits EN";
-    if (f) return "Shared: EN inherits FI";
-    return "Both empty";
+    if (e && f) return "EN and FI set separately — each language shows its own text.";
+    if (e) return "Shared: FI inherits EN — Finnish visitors see the English text while FI is blank.";
+    if (f) return "Shared: EN inherits FI — English visitors see the Finnish text while EN is blank.";
+    return "Both empty — nothing is shown for this field.";
   }
 
   function placeholderFor(field, lang, en, fi) {

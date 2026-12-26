@@ -13,6 +13,7 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Changed
 - DJ add/edit forms and bulk import require only DJ name and date; genre, time, and bio are optional. Bulk import deduplicates against a DJ's displayed name in either language. (#33)
+- Clarified admin help text across site settings, language toggles, record forms, bulk DJ import, and backups so non-technical admins can see how EN/FI sharing and required fields work. (#33)
 
 ### Fixed
 - Saving one admin site section now updates only that section with an inline Saved confirmation and preserves unsaved edits elsewhere; hero image actions swap only the hero image section. (#33)
