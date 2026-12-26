@@ -301,7 +301,7 @@ describe("Language support", () => {
         assert.doesNotMatch(home.text, /Drinks\. Music\. After dark\.|Juomat\. Musiikki\. Taide\./);
         assert.doesNotMatch(home.text, /The Room|Me OM'PU/);
         assert.doesNotMatch(home.text, /42 Vinyl Lane|Siltasaarenkatu 15/);
-        assert.match(home.text, /<footer class="footer">\s*<p>\s*&nbsp;\|&nbsp;\s*&nbsp;\|&nbsp;\s*<\/p>/);
+        assert.match(home.text, /<footer class="footer">\s*<p>\s*<\/p>/);
 
         const drinks = await fetch("/drinks", { headers });
         assert.doesNotMatch(drinks.text, /Crafted\. No shortcuts\.|Kaikenlaisia juomia/);
@@ -310,6 +310,40 @@ describe("Language support", () => {
         const art = await fetch("/art", { headers });
         assert.doesNotMatch(art.text, /Work exhibited|Om'pu galleria\./);
       }
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("omits separators for blank optional footer fields", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    try {
+      const site = JSON.parse(backup);
+      site.footer_hours = "Hours";
+      site.footer_hours_fi = "";
+      site.footer_address = "Address";
+      site.footer_address_fi = "";
+      site.footer_rule = "Rule";
+      site.footer_rule_fi = "";
+      fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
+      let home = await fetch("/");
+      assert.match(home.text, /<p>Hours &nbsp;\|&nbsp; Address &nbsp;\|&nbsp; Rule<\/p>/);
+
+      site.footer_address = "";
+      fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
+      home = await fetch("/");
+      assert.match(home.text, /<p>Hours &nbsp;\|&nbsp; Rule<\/p>/);
+      assert.doesNotMatch(home.text, /\|&nbsp;\s*&nbsp;\|/);
+
+      site.footer_hours = "";
+      fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
+      home = await fetch("/");
+      assert.match(home.text, /<p>Rule<\/p>/);
+
+      site.footer_rule = "";
+      fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
+      home = await fetch("/");
+      assert.match(home.text, /<footer class="footer">\s*<p>\s*<\/p>/);
     } finally {
       fs.writeFileSync(sitePath, backup);
     }

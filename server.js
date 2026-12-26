@@ -469,6 +469,7 @@ function layout(title, body, opts = {}) {
   const footerHours = opts.footerHours || "";
   const footerAddress = opts.footerAddress || "";
   const footerRule = opts.footerRule || "";
+  const footerParts = [footerHours, footerAddress, footerRule].filter(Boolean);
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -499,7 +500,7 @@ function layout(title, body, opts = {}) {
 ${indent(body, 4)}
   </main>
   <footer class="footer">
-    <p>${footerHours} &nbsp;|&nbsp; ${footerAddress} &nbsp;|&nbsp; ${footerRule}</p>
+    <p>${footerParts.join(" &nbsp;|&nbsp; ")}</p>
   </footer>
 </body>
 </html>`;
