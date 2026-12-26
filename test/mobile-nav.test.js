@@ -156,11 +156,13 @@ function measure() {
     const vw = d.documentElement.clientWidth;
     const toggles = [...d.querySelectorAll('.lang-btn')];
     const boxes = toggles.map((el) => el.getBoundingClientRect());
-    const overflow = [...d.querySelectorAll('main, .lang-field, .lang-field-head, .lang-toggle, .lang-box')]
+    const overflow = [...d.querySelectorAll('main, .lang-field, .lang-field-head, .lang-toggle, .lang-box, .admin-help, .lang-status')]
       .filter((el) => {
         const b = el.getBoundingClientRect();
         return b.left < -0.5 || b.right > vw + 0.5;
       }).length;
+    const helpStyle = getComputedStyle(d.querySelector('.admin-help'));
+    const statusStyle = getComputedStyle(d.querySelector('.lang-status'));
     result.adminSite.push({
       vw,
       docSW: d.documentElement.scrollWidth,
@@ -168,6 +170,10 @@ function measure() {
       toggleMinH: Math.min(...boxes.map((b) => b.height)),
       toggleMinW: Math.min(...boxes.map((b) => b.width)),
       overflow,
+      helpBg: helpStyle.backgroundColor,
+      helpAccent: parseFloat(helpStyle.borderLeftWidth),
+      statusBg: statusStyle.backgroundColor,
+      statusAccent: parseFloat(statusStyle.borderLeftWidth),
     });
   }
   await sleep(50);
@@ -363,6 +369,10 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
       assert.equal(site.toggleCount, 18, `${label}: EN/FI toggles for 9 site fields`);
       assert.ok(site.toggleMinH >= 28, `${label}: toggle touch height ${site.toggleMinH}`);
       assert.ok(site.toggleMinW >= 32, `${label}: toggle touch width ${site.toggleMinW}`);
+      assert.notEqual(site.helpBg, "rgba(0, 0, 0, 0)", `${label}: help panel background`);
+      assert.ok(site.helpAccent >= 2, `${label}: help panel accent ${site.helpAccent}`);
+      assert.notEqual(site.statusBg, "rgba(0, 0, 0, 0)", `${label}: language status panel background`);
+      assert.ok(site.statusAccent >= 1, `${label}: language status border ${site.statusAccent}`);
 
       const edit = result.adminEdit[index];
       const editLabel = `admin drink edit @ ${width}px`;
