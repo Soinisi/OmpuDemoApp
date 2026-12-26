@@ -163,6 +163,7 @@ function measure() {
       }).length;
     const helpStyle = getComputedStyle(d.querySelector('.admin-help'));
     const statusStyle = getComputedStyle(d.querySelector('.lang-status'));
+    const boxStyle = getComputedStyle(d.querySelector('.lang-box'));
     result.adminSite.push({
       vw,
       docSW: d.documentElement.scrollWidth,
@@ -174,6 +175,9 @@ function measure() {
       helpAccent: parseFloat(helpStyle.borderLeftWidth),
       statusBg: statusStyle.backgroundColor,
       statusAccent: parseFloat(statusStyle.borderLeftWidth),
+      boxBg: boxStyle.backgroundColor,
+      boxBorder: parseFloat(boxStyle.borderTopWidth),
+      boxRadius: parseFloat(boxStyle.borderTopLeftRadius),
     });
   }
   await sleep(50);
@@ -381,6 +385,9 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
       assert.ok(site.helpAccent >= 2, `${label}: help panel accent ${site.helpAccent}`);
       assert.notEqual(site.statusBg, "rgba(0, 0, 0, 0)", `${label}: language status panel background`);
       assert.ok(site.statusAccent >= 1, `${label}: language status border ${site.statusAccent}`);
+      assert.notEqual(site.boxBg, "rgba(0, 0, 0, 0)", `${label}: input background distinct from page`);
+      assert.ok(site.boxBorder >= 1, `${label}: input outline width ${site.boxBorder}`);
+      assert.ok(site.boxRadius >= 4, `${label}: input corner radius ${site.boxRadius}`);
 
       const edit = result.adminEdit[index];
       const editLabel = `admin drink edit @ ${width}px`;
