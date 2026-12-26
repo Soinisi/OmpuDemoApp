@@ -1011,7 +1011,7 @@ function siteFooterSection(site, saved) {
   return `
 <div class="admin-add-form" id="site-footer">
   <h2>Footer &amp; Subtitles</h2>
-  <p class="admin-help">Footer Hours, Address and Rule appear at the bottom of every page. Drinks, DJs and Art subtitles appear under each page title. Leave a field blank to hide it.</p>
+  <p class="admin-help">Footer Hours, Address and Rule appear at the bottom of every page. Drinks, DJs and Art subtitles appear under each page title. Leave one language blank to share the other; clear both EN and FI to hide a field.</p>
   <form hx-post="/admin/site/texts/footer" hx-target="#site-footer" hx-swap="outerHTML">
     <div class="admin-field-stack">
       ${siteTextFieldsHtml(site, [

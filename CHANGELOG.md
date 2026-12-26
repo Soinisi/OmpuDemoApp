@@ -7,7 +7,7 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 ## [Unreleased]
 
 ### Added
-- Bilingual EN/FI editing for all admin-editable site texts and drink, DJ, artist, and artwork text fields through per-field EN/FI toggles editing one box; a blank language inherits the other and both blank renders empty. (#33)
+- Bilingual EN/FI editing for all admin-editable site texts and drink, DJ, artist, and artwork text fields through per-field EN/FI toggles editing one box; a blank language inherits the other, both blank renders empty for optional fields, and names are required in at least one language. (#33)
 - Editable site default texts now live in `data/site.json` for both languages instead of hardcoded fallback literals in code, with legacy shared values still rendering in both languages until edited. (#33)
 - GitHub Actions workflow emails release notes via Gmail SMTP on published releases and manual dispatches. (#31)
 
