@@ -186,8 +186,10 @@ function measure() {
     const status = field.querySelector('[data-lang-status]');
     const btns = [...field.querySelectorAll('[data-lang-btn]')];
     const enValue = box.value;
+    const enLabel = box.getAttribute('aria-label');
     btns.find((b) => b.dataset.langBtn === 'fi').click();
     const fiValue = box.value;
+    const fiLabel = box.getAttribute('aria-label');
     box.value = '';
     box.dispatchEvent(new Event('input', { bubbles: true }));
     const clearedStatus = status.textContent;
@@ -200,6 +202,9 @@ function measure() {
     result.adminToggle = {
       enValue,
       fiValue,
+      enLabel,
+      fiLabel,
+      enLabelAfter: box.getAttribute('aria-label'),
       clearedStatus,
       clearedPlaceholder,
       fiHiddenAfter,
@@ -356,6 +361,9 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
     assert.equal(t.typedStatus, "EN and FI set separately — each language shows its own text.");
     assert.equal(t.enAfter, "Drinks. Music. After dark.");
     assert.equal(t.enHidden, "Drinks. Music. After dark.");
+    assert.match(t.enLabel, / English$/);
+    assert.match(t.fiLabel, / Finnish$/);
+    assert.equal(t.enLabelAfter, t.enLabel);
   });
 
   it("keeps bilingual admin forms within mobile viewports without overflow", async () => {

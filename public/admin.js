@@ -59,6 +59,8 @@
     var fi = p.fi.value;
     if (p.status) p.status.textContent = statusText(en, fi);
     p.box.placeholder = placeholderFor(field, active, en, fi);
+    var label = field.querySelector(".lang-field-label");
+    p.box.setAttribute("aria-label", (label ? label.textContent : "Field") + (active === "fi" ? " Finnish" : " English"));
     p.buttons.forEach(function (btn) {
       var on = btn.dataset.langBtn === active;
       btn.classList.toggle("active", on);
