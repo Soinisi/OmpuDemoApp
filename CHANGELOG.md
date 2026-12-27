@@ -7,7 +7,17 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 ## [Unreleased]
 
 ### Added
+- Bilingual EN/FI editing for all admin-editable site texts and drink, DJ, artist, and artwork text fields through per-field EN/FI toggles editing one box; a blank language inherits the other, both blank renders empty for optional fields, and names are required in at least one language. (#33)
+- Editable site default texts now live in `data/site.json` for both languages instead of hardcoded fallback literals in code, with legacy shared values still rendering in both languages until edited. (#33)
 - GitHub Actions workflow emails release notes via Gmail SMTP on published releases and manual dispatches. (#31)
+
+### Changed
+- DJ add/edit forms and bulk import require only DJ name and date; genre, time, and bio are optional. Bulk import deduplicates against a DJ's displayed name in either language. (#33)
+- Clarified and visually styled admin help callouts and EN/FI inheritance notes across site settings, record forms, bulk DJ import, and backups so instructions stand out from regular labels. (#33)
+- Admin input fields now have clearer outlines, backgrounds, and orange focus rings so text boxes stand out from the dark admin background. (#33)
+
+### Fixed
+- Saving one admin site section now updates only that section with an inline Saved confirmation and preserves unsaved edits elsewhere; hero image actions swap only the hero image section. (#33)
 
 ## [1.2.0] - 2026-12-25
 
