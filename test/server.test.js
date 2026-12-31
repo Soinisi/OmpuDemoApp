@@ -135,20 +135,23 @@ describe("Public pages", () => {
 describe("Google Maps location", () => {
   const fi = { cookie: "ompu_lang=fi" };
   const mapsUrl = "https://www.google.com/maps/search/?api=1&amp;query=" + encodeURIComponent("Siltasaarenkatu 15, Helsinki");
+  const embedUrl = "https://www.google.com/maps?q=" + encodeURIComponent("Siltasaarenkatu 15, Helsinki") + "&amp;z=15&amp;output=embed";
 
-  it("renders an accessible location section and encoded Google Maps link in both languages", async () => {
-    for (const { headers, heading, linkText, ariaLabel } of [
+  it("renders an accessible location section, embedded map, and Google Maps link in both languages", async () => {
+    for (const { headers, heading, linkText, ariaLabel, iframeTitle } of [
       {
         headers: {},
         heading: "Location",
         linkText: "Open in Google Maps",
         ariaLabel: "Open Siltasaarenkatu 15, Helsinki in Google Maps (opens in a new tab)",
+        iframeTitle: "Map showing Siltasaarenkatu 15, Helsinki",
       },
       {
         headers: fi,
         heading: "Sijainti",
         linkText: "Avaa Google Mapsissa",
         ariaLabel: "Avaa Siltasaarenkatu 15, Helsinki Google Mapsissa (uusi välilehti)",
+        iframeTitle: "Kartta: Siltasaarenkatu 15, Helsinki",
       },
     ]) {
       const { status, text } = await fetch("/", { headers });
@@ -163,16 +166,39 @@ describe("Google Maps location", () => {
       assert.match(sectionLink, /rel="noopener noreferrer"/);
       assert.ok(sectionLink.includes(`aria-label="${ariaLabel}"`));
       assert.ok(sectionLink.endsWith(`>${linkText}</a>`));
+      const iframe = text.match(/<iframe class="location-map-frame"[^>]*><\/iframe>/)[0];
+      assert.ok(iframe.includes(`src="${embedUrl}"`));
+      assert.ok(iframe.includes(`title="${iframeTitle}"`));
+      assert.match(iframe, /loading="lazy"/);
+      assert.match(iframe, /allowfullscreen/);
     }
   });
 
-  it("encodes the address in the Google Maps URL with no raw spaces", async () => {
+  it("places the embedded map at the end of the home info page in both languages", async () => {
+    for (const { headers, lastInfoText } of [
+      { headers: {}, lastInfoText: "Find Us" },
+      { headers: fi, lastInfoText: "Yhteystiedot" },
+    ]) {
+      const { text } = await fetch("/", { headers });
+      const main = text.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
+      const locationAt = main.indexOf('<section class="section location reveal" id="location"');
+      assert.ok(locationAt > main.indexOf(lastInfoText));
+      assert.equal(main.lastIndexOf("<section"), locationAt);
+    }
+  });
+
+  it("encodes the address in the Google Maps link and embed URLs with no raw spaces", async () => {
     const { text } = await fetch("/");
     const href = text.match(/<a class="location-link" href="([^"]+)"/)[1];
     const url = href.replace(/&amp;/g, "&");
     assert.equal(url, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Siltasaarenkatu 15, Helsinki"));
     assert.match(url, /Siltasaarenkatu%2015%2C%20Helsinki/);
     assert.doesNotMatch(url, / /);
+
+    const embedSrc = text.match(/<iframe class="location-map-frame" src="([^"]+)"/)[1].replace(/&amp;/g, "&");
+    assert.equal(embedSrc, "https://www.google.com/maps?q=" + encodeURIComponent("Siltasaarenkatu 15, Helsinki") + "&z=15&output=embed");
+    assert.match(embedSrc, /Siltasaarenkatu%2015%2C%20Helsinki/);
+    assert.doesNotMatch(embedSrc, / /);
   });
 
   it("links to Google Maps from every public page footer", async () => {

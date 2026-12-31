@@ -620,6 +620,16 @@ a:hover { color: var(--orange-warm); }
 
 .location-link:hover { background: var(--orange-warm); color: var(--black); }
 
+.location-map { margin-top: 1rem; }
+
+.location-map-frame {
+  display: block;
+  width: 100%;
+  height: 280px;
+  border: 1px solid var(--divider);
+  background: #1A1A1A;
+}
+
 /* ==============================
    Footer
    ============================== */

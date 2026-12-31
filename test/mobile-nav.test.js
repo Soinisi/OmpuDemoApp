@@ -40,11 +40,18 @@ const f = document.getElementById('f');
 const sizes = [[320, 740], [360, 740], [390, 844], [430, 932], [600, 800], [601, 800], [640, 800], [700, 800], [768, 800], [1024, 768]];
 const pages = ['/', '/drinks', '/djs', '/art'];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let loadSeq = 0;
 function loadSrc(src) {
   return new Promise((resolve, reject) => {
-    f.onload = () => resolve();
+    const previous = f.contentDocument;
     f.onerror = reject;
-    f.src = src;
+    f.src = src + (src.includes('?') ? '&' : '?') + '__mobile_nav=' + (++loadSeq);
+    const poll = () => {
+      const d = f.contentDocument;
+      if (d && d !== previous && d.readyState !== 'loading' && d.body) return resolve();
+      setTimeout(poll, 10);
+    };
+    poll();
   });
 }
 function measure() {
