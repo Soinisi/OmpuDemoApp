@@ -47,7 +47,7 @@ ADMIN_PASSWORD=yourpass node server.js
 - **Price handling:** stored as float internally; input `type="text"` accepts `8.5` or `8,5` via `parsePrice()`; display via `formatPrice()` — comma separator, 2 decimal places (`€8,50`), whole numbers no trailing zeros (`€8`)
 - **Date handling (DJs):** stored as `yyyy-mm-dd`; admin input `dd/mm/yyyy` text field via `parseEUDate()`/`formatEUDate()`; public display via `toLocaleDateString(lang === "fi" ? "fi-FI" : "en-GB", ...)`
 - **Admin dropdowns:** `categoryDropdown(selected)` helper generates `<select>` options to avoid duplication
-- **Homepage content:** `site.home_content` (EN) and `site.home_content_fi` (FI, optional) are mini-markdown — `## ` headings become `<section>` blocks, a `[label](url)` line becomes a link (rendered by `renderHomeContent()`)
+- **Homepage content:** `site.home_content` (EN) and `site.home_content_fi` (FI, optional) are mini-markdown — `## ` headings become `<section>` blocks, safe `[label](url)` links (http/https or `/path`) render via `safeRichText()` (rendered by `renderHomeContent()`)
 - **Admin bilingual fields:** each editable text field renders an EN/FI toggle editing one shared box; hidden inputs submit `<field>` and `<field>_fi`; inline status shows inherited/shared state (`Shared: FI inherits EN`); toggle and validation behavior live in `public/admin.js`, styles in `public/style.css`; site sections swap only their own section with inline `Saved`
 
 ## Routes
