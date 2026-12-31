@@ -1930,6 +1930,20 @@ describe("Safe link rendering", () => {
       assert.doesNotMatch(drinkRes.text, /<b>Drink<\/b>/);
       assert.match(drinkRes.text, /XSS &lt;b&gt;Drink&lt;\/b&gt;/);
 
+      const categoryRes = await post("/admin/drinks", {
+        id: "0",
+        name: "Category XSS Drink",
+        description: "Desc",
+        category: "<img src=x onerror=alert(4)>",
+        price: "9",
+      });
+      assert.doesNotMatch(categoryRes.text, /<img src=x/);
+      assert.match(categoryRes.text, /&lt;img src=x onerror=alert\(4\)&gt;/);
+
+      const adminDrinksRes = await fetch("/admin/drinks", { headers: { cookie } });
+      assert.doesNotMatch(adminDrinksRes.text, /<img src=x/);
+      assert.match(adminDrinksRes.text, /&lt;img src=x onerror=alert\(4\)&gt;/);
+
       const djRes = await post("/admin/djs", {
         id: "0",
         name: "XSS <i>DJ</i>",

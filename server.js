@@ -1328,7 +1328,7 @@ function adminDrinkRow(d) {
   <div class="admin-row-info">
     ${d.image ? `<img src="/images/${d.image}" class="admin-thumb">` : ""}
     <span class="admin-row-name">${name}</span>
-    <span class="tag">${d.category}</span>
+    <span class="tag">${escapeHtml(d.category)}</span>
     <span class="muted">${escapeHtml(resolveTextField(d, "description", "en", null))}</span>
     ${d.price != null ? `<span>€${formatPrice(d.price)}</span>` : ""}
   </div>
