@@ -111,7 +111,7 @@ describe("Bilingual data backups and restore", () => {
 
     const firstKey = [...backupStore.keys()].sort().pop();
     const firstSnapshot = JSON.parse(backupStore.get(firstKey));
-    assert.equal(firstSnapshot.site.hero_tagline_fi, "Juomat. Musiikki. Taide.");
+    assert.equal(firstSnapshot.site.hero_tagline_fi, "Juomaa, Musiikkia, Taidetta.");
     assert.ok(firstSnapshot.site.home_content_fi.includes("Me OM'PU olemme baari"));
 
     // Seed an old-format backup with no *_fi fields

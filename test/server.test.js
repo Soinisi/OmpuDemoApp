@@ -74,38 +74,38 @@ describe("Public pages", () => {
     const { status, text } = await fetch("/");
     assert.equal(status, 200);
     assert.match(text, /ompu/);
-    assert.match(text, /The Room/);
-    assert.match(text, /42 Vinyl Lane/);
+    assert.match(text, /OM&#39;PU is a bar/);
+    assert.match(text, /Siltasaarenkatu 15/);
   });
 
   it("GET /drinks returns full drinks page", async () => {
     const { status, text } = await fetch("/drinks");
     assert.equal(status, 200);
-    assert.match(text, /Draft IPA/);
-    assert.match(text, /Hard Spirits/);
+    assert.match(text, /Olvi 0,5l hana III/);
+    assert.match(text, /Cocktails/);
     assert.match(text, /Beer, Cider &amp; Others/);
     assert.match(text, /drink-item/);
     assert.match(text, /drink-group-title/);
   });
 
-  it("GET /drinks?tab=3 returns cocktails fragment", async () => {
-    const { status, text } = await fetch("/drinks?tab=3");
+  it("GET /drinks?tab=2 returns cocktails fragment", async () => {
+    const { status, text } = await fetch("/drinks?tab=2");
     assert.equal(status, 200);
-    assert.match(text, /Ompu Old Fashioned/);
-    assert.match(text, /Espresso Martini/);
-    assert.match(text, /Ember Sour/);
-    assert.match(text, /Black Margarita/);
+    assert.match(text, /Ompu Mule/);
+    assert.match(text, /Cuba Libre/);
+    assert.match(text, /Skinny bitch/);
+    assert.match(text, /Dark &amp; Stormy/);
     assert.doesNotMatch(text, /<!DOCTYPE html>/);
   });
 
   it("GET /drinks?tab=0 returns beer categories with sub-headers", async () => {
     const { status, text } = await fetch("/drinks?tab=0");
     assert.equal(status, 200);
-    assert.match(text, /Draft IPA/);
-    assert.match(text, /House Cider/);
-    assert.match(text, /Hard Seltzer/);
+    assert.match(text, /Olvi 0,5l hana III/);
+    assert.match(text, /Kausi bisse hanassa 0,5l/);
+    assert.match(text, /IISALMI Porter/);
     assert.match(text, /drink-group-title/);
-    assert.doesNotMatch(text, /Ompu Old Fashioned/);
+    assert.doesNotMatch(text, /Ompu Mule/);
     assert.doesNotMatch(text, /<!DOCTYPE html>/);
   });
 
@@ -119,14 +119,21 @@ describe("Public pages", () => {
     assert.match(text, /dj-item/);
   });
 
-  it("GET /art returns art page with artists and artworks", async () => {
+  it("GET /art renders the gallery description above artworks without pseudo-artist cards", async () => {
     const { status, text } = await fetch("/art");
     assert.equal(status, 200);
-    assert.match(text, /Artists/);
-    assert.match(text, /Elena Vos/);
-    assert.match(text, /artist-item/);
-    assert.match(text, /Emerge/);
+    assert.match(text, /Artworks/);
+    assert.match(text, /Kultaiseni/);
     assert.match(text, /artwork-item/);
+    assert.match(text, /Joonika — Om&#39;pu&#39;s gallerist\. Want your art at Om&#39;pu\? 045 261 3000/);
+    assert.match(text, /<a href="https:\/\/www\.facebook\.com\/OmPuGalleria" target="_blank" rel="noopener noreferrer">Facebook<\/a>/);
+    assert.match(text, /<a href="https:\/\/www\.instagram\.com\/ompugalleria\/" target="_blank" rel="noopener noreferrer">Instagram<\/a>/);
+    const descIndex = text.indexOf("art-description");
+    const artworksIndex = text.indexOf("artwork-list");
+    assert.ok(descIndex !== -1 && artworksIndex !== -1 && descIndex < artworksIndex, "description renders above artworks");
+    assert.doesNotMatch(text, /artist-item/);
+    assert.doesNotMatch(text, /Https:\/\/facebook\.com\/ompugalleria/);
+    assert.doesNotMatch(text, /Instagram: Ompu galleria/);
   });
 });
 
@@ -139,7 +146,7 @@ describe("Language support", () => {
     const { status, text } = await fetch("/");
     assert.equal(status, 200);
     assert.match(text, /<html lang="en">/);
-    assert.match(text, /The Room/);
+    assert.match(text, /OM&#39;PU is a bar/);
     assert.match(text, />Drinks</);
     assert.match(text, />DJs</);
     assert.match(text, />Art</);
@@ -154,7 +161,7 @@ describe("Language support", () => {
     assert.match(home.text, />Juomat</);
     assert.match(home.text, />Taide</);
     assert.match(home.text, /Om&#39;pu/);
-    assert.match(home.text, /Me OM'PU olemme baari/);
+    assert.match(home.text, /Me OM&#39;PU olemme baari/);
     assert.match(home.text, /Bingot/);
     assert.match(home.text, /Yhteystiedot/);
     assert.match(home.text, /Ompunniko@gmail\.com/);
@@ -163,9 +170,9 @@ describe("Language support", () => {
     assert.match(home.text, /Instagram: barompu/);
     assert.match(home.text, /aria-label="Kieli"/);
     // Values stored in data/site.json render in the active language
-    assert.match(home.text, /Juomat\. Musiikki\. Taide\./);
+    assert.match(home.text, /Juomaa, Musiikkia, Taidetta\./);
     assert.match(home.text, /Siltasaarenkatu 15/);
-    assert.match(home.text, /Vain 18\+/);
+    assert.match(home.text, /18\+/);
   });
 
   it("switcher sets a long-lived root cookie and preserves the URL", async () => {
@@ -181,9 +188,9 @@ describe("Language support", () => {
     const drinks = await fetch("/drinks", { headers: { cookie } });
     assert.match(drinks.text, /<html lang="fi">/);
     assert.match(drinks.text, /Olut, siideri ja muut/);
-    assert.match(drinks.text, /Väkevät viinat/);
+    assert.match(drinks.text, /Viini/);
     assert.match(drinks.text, /Cocktailit/);
-    assert.match(drinks.text, /Draft IPA/);
+    assert.match(drinks.text, /Olvi 0,5l hana III/);
     assert.match(drinks.text, /Kaikenlaisia juomia\. Hanassa on Olvia, Sandelsia ja Westonsia\./);
 
     const djs = await fetch("/djs", { headers: { cookie } });
@@ -196,10 +203,10 @@ describe("Language support", () => {
 
     const art = await fetch("/art", { headers: { cookie } });
     assert.match(art.text, /<html lang="fi">/);
-    assert.match(art.text, /Taiteilijat/);
     assert.match(art.text, /Teokset/);
-    assert.match(art.text, /Elena Vos/);
-    assert.match(art.text, /Om'pu galleria\./);
+    assert.match(art.text, /Kultaiseni/);
+    assert.match(art.text, /Om&#39;pu galleria\./);
+    assert.match(art.text, /Joonika — Om&#39;pun galleristi\. Taidettasi Om&#39;puun\? 045 261 3000/);
   });
 
   it("rejects open redirect targets in next", async () => {
@@ -222,7 +229,7 @@ describe("Language support", () => {
     const { status, text } = await fetch("/", { headers: { cookie: "ompu_lang=sv" } });
     assert.equal(status, 200);
     assert.match(text, /<html lang="en">/);
-    assert.match(text, /The Room/);
+    assert.match(text, /OM&#39;PU is a bar/);
     assert.doesNotMatch(text, /Bingot/);
   });
 
@@ -238,21 +245,20 @@ describe("Language support", () => {
     const en = await fetch("/drinks?tab=0");
     assert.equal(en.status, 200);
     assert.match(en.text, /Beer/);
-    assert.match(en.text, /Cider/);
-    assert.match(en.text, /Others/);
+    assert.match(en.text, /Olvi 0,5l hana III/);
     assert.doesNotMatch(en.text, /<!DOCTYPE html>/);
 
     const finnish = await fetch("/drinks?tab=0", { headers: fi });
     assert.equal(finnish.status, 200);
     assert.match(finnish.text, /Olut/);
-    assert.match(finnish.text, /Siideri/);
-    assert.match(finnish.text, /Muut/);
-    assert.match(finnish.text, /Draft IPA/);
+    assert.match(finnish.text, /Olvi 0,5l hana III/);
+    assert.match(finnish.text, /Täyteläinen paahteinen mallas, pehmeä/);
     assert.doesNotMatch(finnish.text, /<!DOCTYPE html>/);
 
-    const cocktails = await fetch("/drinks?tab=3", { headers: fi });
+    const cocktails = await fetch("/drinks?tab=2", { headers: fi });
     assert.match(cocktails.text, /Cocktailit/);
-    assert.match(cocktails.text, /Ompu Old Fashioned/);
+    assert.match(cocktails.text, /Ompu Mule/);
+    assert.match(cocktails.text, /Tumma rommi, inkiväärikombucha, lime, karpalo/);
   });
 
   it("keeps drink tab fragments in the rendered page language across cookie changes", async () => {
@@ -281,6 +287,7 @@ describe("Language support", () => {
         "hero_tagline",
         "hero_opening_hours",
         "home_content",
+        "art_description",
         "footer_hours",
         "footer_address",
         "footer_rule",
@@ -298,17 +305,18 @@ describe("Language support", () => {
         const lang = headers === fi ? "fi" : "en";
         const home = await fetch("/", { headers });
         assert.match(home.text, new RegExp(`<html lang="${lang}">`));
-        assert.doesNotMatch(home.text, /Drinks\. Music\. After dark\.|Juomat\. Musiikki\. Taide\./);
-        assert.doesNotMatch(home.text, /The Room|Me OM'PU/);
-        assert.doesNotMatch(home.text, /42 Vinyl Lane|Siltasaarenkatu 15/);
+        assert.doesNotMatch(home.text, /Drinks\. Music\. Art\.|Juomaa, Musiikkia, Taidetta\./);
+        assert.doesNotMatch(home.text, /OM&#39;PU is a bar|Me OM&#39;PU/);
+        assert.doesNotMatch(home.text, /Siltasaarenkatu 15/);
         assert.match(home.text, /<footer class="footer">\s*<p>\s*<\/p>/);
 
         const drinks = await fetch("/drinks", { headers });
-        assert.doesNotMatch(drinks.text, /Crafted\. No shortcuts\.|Kaikenlaisia juomia/);
+        assert.doesNotMatch(drinks.text, /All kinds of drinks|Kaikenlaisia juomia/);
         const djs = await fetch("/djs", { headers });
         assert.doesNotMatch(djs.text, /The sound of ompu\.|Ompun soundi\./);
         const art = await fetch("/art", { headers });
-        assert.doesNotMatch(art.text, /Work exhibited|Om'pu galleria\./);
+        assert.doesNotMatch(art.text, /Om&#39;pu gallery\.|Om&#39;pu galleria\./);
+        assert.doesNotMatch(art.text, /Joonika|art-description/);
       }
     } finally {
       fs.writeFileSync(sitePath, backup);
@@ -397,7 +405,7 @@ describe("Language support", () => {
       assert.match(en.text, /Legacy shared tagline/);
       assert.match(finnish.text, /Legacy shared tagline/);
       // Blank legacy shared values fall back to the bundled data/site.json texts
-      assert.match(en.text, /42 Vinyl Lane/);
+      assert.match(en.text, /Siltasaarenkatu 15/);
       assert.match(finnish.text, /Siltasaarenkatu 15/);
       assert.equal(fs.readFileSync(sitePath, "utf-8"), raw, "GET must not rewrite legacy data");
     } finally {
@@ -418,12 +426,12 @@ describe("Language support", () => {
       };
       fs.writeFileSync(drinksPath, JSON.stringify(drinks, null, 2));
 
-      const en = await fetch("/drinks?tab=3");
+      const en = await fetch("/drinks?tab=2");
       assert.match(en.text, /Ompu Old Fashioned/);
       assert.match(en.text, /Bourbon, bitters, orange twist, smoked/);
       assert.doesNotMatch(en.text, /appelsiininkuori/);
 
-      const finnish = await fetch("/drinks?tab=3", { headers: fi });
+      const finnish = await fetch("/drinks?tab=2", { headers: fi });
       assert.match(finnish.text, /Ompu Old Fashioned/, "blank FI name inherits EN");
       assert.match(finnish.text, /appelsiininkuori/);
     } finally {
@@ -454,7 +462,7 @@ describe("Language support", () => {
     assert.equal(res.status, 200);
     assert.match(res.text, /<html lang="en">/);
     assert.match(res.text, /Manage Drinks/);
-    assert.match(res.text, /Ompu Old Fashioned/);
+    assert.match(res.text, /Ompu Mule/);
     assert.doesNotMatch(res.text, /Juomat/);
 
     const loginPage = await fetch("/admin", { headers: { cookie: "ompu_lang=fi" } });
@@ -690,8 +698,8 @@ describe("Admin drink CRUD", () => {
       headers: { cookie: adminCookie },
     });
     const text = await res.text();
-    assert.match(text, /Ompu Old Fashioned/);
-    assert.match(text, /Espresso Martini/);
+    assert.match(text, /Ompu Mule/);
+    assert.match(text, /Cuba Libre/);
   });
 
   it("adds a new drink", async () => {
@@ -754,7 +762,7 @@ describe("Admin drink CRUD", () => {
       headers: { cookie: adminCookie },
     });
     const text = await res.text();
-    assert.match(text, /Ompu Old Fashioned/);
+    assert.match(text, /Ompu Mule/);
     assert.match(text, /Save/);
     assert.match(text, /Cancel/);
     assert.match(text, /admin-row-edit/);
@@ -765,7 +773,7 @@ describe("Admin drink CRUD", () => {
       headers: { cookie: adminCookie },
     });
     const text = await res.text();
-    assert.match(text, /Ompu Old Fashioned/);
+    assert.match(text, /Ompu Mule/);
     assert.match(text, /Edit/);
     assert.match(text, /Delete/);
   });
@@ -1009,8 +1017,7 @@ describe("Admin Art CRUD", () => {
       headers: { cookie: adminCookie },
     });
     const text = await res.text();
-    assert.match(text, /Emerge/);
-    assert.match(text, /Low Light Series/);
+    assert.match(text, /Kultaiseni/);
     assert.match(text, /Manage Art/);
   });
 
@@ -1070,7 +1077,7 @@ describe("Admin Art CRUD", () => {
       headers: { cookie: adminCookie },
     });
     const text = await res.text();
-    assert.match(text, /Emerge/);
+    assert.match(text, /Kultaiseni/);
     assert.match(text, /Save/);
     assert.match(text, /Cancel/);
     assert.match(text, /admin-row-edit/);
@@ -1081,7 +1088,7 @@ describe("Admin Art CRUD", () => {
       headers: { cookie: adminCookie },
     });
     const text = await res.text();
-    assert.match(text, /Emerge/);
+    assert.match(text, /Kultaiseni/);
     assert.match(text, /Edit/);
     assert.match(text, /Delete/);
   });
@@ -1102,14 +1109,14 @@ describe("Admin Artist CRUD", () => {
     adminCookie = res.headers.get("set-cookie");
   });
 
-  it("artist list shows artists on art admin page", async () => {
+  it("artist section shows the add form with an empty seed list", async () => {
     const res = await globalThis.fetch(baseURL + "/admin/art", {
       headers: { cookie: adminCookie },
     });
     const text = await res.text();
-    assert.match(text, /Elena Vos/);
-    assert.match(text, /Marcus Berg/);
     assert.match(text, /Add Artist/);
+    assert.doesNotMatch(text, /artist-item/);
+    assert.doesNotMatch(text, /id="artist-\d+"/);
   });
 
   it("adds a new artist", async () => {
@@ -1126,6 +1133,37 @@ describe("Admin Artist CRUD", () => {
     assert.match(text, /Test bio/);
   });
 
+  it("edit endpoint returns edit form", async () => {
+    const listRes = await globalThis.fetch(baseURL + "/admin/art", {
+      headers: { cookie: adminCookie },
+    });
+    const id = findRowId(await listRes.text(), "artist", "Test Artist");
+    assert.ok(id, "Could not find Test Artist's id");
+    const res = await globalThis.fetch(baseURL + "/admin/artists/edit/" + id, {
+      headers: { cookie: adminCookie },
+    });
+    const text = await res.text();
+    assert.match(text, /Test Artist/);
+    assert.match(text, /Save/);
+    assert.match(text, /Cancel/);
+    assert.match(text, /admin-row-edit/);
+  });
+
+  it("cancel endpoint returns display row", async () => {
+    const listRes = await globalThis.fetch(baseURL + "/admin/art", {
+      headers: { cookie: adminCookie },
+    });
+    const id = findRowId(await listRes.text(), "artist", "Test Artist");
+    assert.ok(id, "Could not find Test Artist's id");
+    const res = await globalThis.fetch(baseURL + "/admin/artists/cancel/" + id, {
+      headers: { cookie: adminCookie },
+    });
+    const text = await res.text();
+    assert.match(text, /Test Artist/);
+    assert.match(text, /Edit/);
+    assert.match(text, /Delete/);
+  });
+
   it("deletes the test artist", async () => {
     const listRes = await globalThis.fetch(baseURL + "/admin/art", {
       headers: { cookie: adminCookie },
@@ -1140,27 +1178,6 @@ describe("Admin Artist CRUD", () => {
     });
     const text = await res.text();
     assert.doesNotMatch(text, /Test Artist/);
-  });
-
-  it("edit endpoint returns edit form", async () => {
-    const res = await globalThis.fetch(baseURL + "/admin/artists/edit/1", {
-      headers: { cookie: adminCookie },
-    });
-    const text = await res.text();
-    assert.match(text, /Elena Vos/);
-    assert.match(text, /Save/);
-    assert.match(text, /Cancel/);
-    assert.match(text, /admin-row-edit/);
-  });
-
-  it("cancel endpoint returns display row", async () => {
-    const res = await globalThis.fetch(baseURL + "/admin/artists/cancel/1", {
-      headers: { cookie: adminCookie },
-    });
-    const text = await res.text();
-    assert.match(text, /Elena Vos/);
-    assert.match(text, /Edit/);
-    assert.match(text, /Delete/);
   });
 });
 
@@ -1190,6 +1207,8 @@ describe("Admin Site texts", () => {
     assert.match(text, /Homepage Content/);
     assert.match(text, /home_content/);
     assert.match(text, /section headings/);
+    assert.match(text, /Art Page Description/);
+    assert.match(text, /art_description/);
   });
 
   it("POST /admin/site/texts updates hero texts", async () => {
@@ -1229,8 +1248,8 @@ describe("Admin Site texts", () => {
     assert.match(text, /Go to drinks/);
     assert.match(text, /Another Section/);
     assert.match(text, /Just one paragraph here/);
-    assert.doesNotMatch(text, /The Room/);
-    assert.doesNotMatch(text, /The Drinks/);
+    assert.doesNotMatch(text, /OM&#39;PU is a bar/);
+    assert.doesNotMatch(text, /Super popular bingo/);
     fs.writeFileSync(sitePath, backup);
   });
 });
@@ -1269,9 +1288,12 @@ describe("Admin bilingual editing", () => {
     assert.match(text, /name="hero_tagline"/);
     assert.match(text, /name="hero_tagline_fi"/);
     assert.match(text, /name="home_content_fi"/);
+    assert.match(text, /name="art_description"/);
+    assert.match(text, /name="art_description_fi"/);
     assert.match(text, /EN and FI set separately/);
     assert.match(text, /hx-target="#site-hero"/);
     assert.match(text, /hx-target="#site-home"/);
+    assert.match(text, /hx-target="#site-art"/);
     assert.match(text, /hx-target="#site-footer"/);
     assert.match(text, /src="\/admin\.js"/);
   });
@@ -1427,6 +1449,7 @@ describe("Admin bilingual editing", () => {
         "hero_tagline",
         "hero_opening_hours",
         "home_content",
+        "art_description",
         "footer_hours",
         "footer_address",
         "footer_rule",
@@ -1443,7 +1466,7 @@ describe("Admin bilingual editing", () => {
       assert.match(text, /Both empty/);
       assert.doesNotMatch(
         text,
-        /Drinks\. Music\. After dark\.|The Room|42 Vinyl Lane|Crafted\. No shortcuts\.|The sound of ompu\.|Work exhibited/
+        /Drinks\. Music\. Art\.|OM&#39;PU is a bar|Siltasaarenkatu 15|All kinds of drinks|The sound of ompu\.|Om&#39;pu gallery\.|Joonika/
       );
     } finally {
       fs.writeFileSync(sitePath, backup);
@@ -1476,19 +1499,29 @@ describe("Admin bilingual record fields", () => {
   });
 
   it("renders language toggles and sharing status on record edit forms", async () => {
-    for (const url of [
-      "/admin/drinks/edit/1",
-      "/admin/djs/edit/1",
-      "/admin/art/edit/1",
-      "/admin/artists/edit/1",
-    ]) {
-      const res = await fetch(url, { headers: { cookie: adminCookie } });
-      const text = res.text;
-      assert.match(text, /data-lang-field/, url);
-      assert.match(text, /data-lang-btn="en"/, url);
-      assert.match(text, /data-lang-btn="fi"/, url);
-      assert.match(text, /lang-status/, url);
-      assert.match(text, /Shared: FI inherits EN/, url);
+    const backup = fs.readFileSync(artistsPath, "utf-8");
+    try {
+      // The seed has no artists; create one so its edit form can be checked too.
+      const addRes = await postForm("/admin/artists", { id: "0", name: "Toggle Artist", bio: "Bio" });
+      const artistId = findRowId(addRes.text, "artist", "Toggle Artist");
+      assert.ok(artistId, "Could not find Toggle Artist's id");
+      for (const url of [
+        "/admin/drinks/edit/1",
+        "/admin/djs/edit/1",
+        "/admin/art/edit/1",
+        "/admin/artists/edit/" + artistId,
+      ]) {
+        const res = await fetch(url, { headers: { cookie: adminCookie } });
+        const text = res.text;
+        assert.match(text, /data-lang-field/, url);
+        assert.match(text, /data-lang-btn="en"/, url);
+        assert.match(text, /data-lang-btn="fi"/, url);
+        assert.match(text, /lang-status/, url);
+        assert.match(text, /Shared: FI inherits EN/, url);
+      }
+      await globalThis.fetch(baseURL + "/admin/artists/" + artistId, { method: "DELETE", headers: { cookie: adminCookie } });
+    } finally {
+      fs.writeFileSync(artistsPath, backup);
     }
   });
 
@@ -1511,11 +1544,11 @@ describe("Admin bilingual record fields", () => {
       assert.ok(created);
       assert.equal(created.name_fi, "Kaksikielinen juoma");
 
-      const en = await fetch("/drinks?tab=3");
+      const en = await fetch("/drinks?tab=2");
       assert.match(en.text, /Bilingual Drink/);
       assert.match(en.text, /English description/);
       assert.doesNotMatch(en.text, /Kaksikielinen juoma/);
-      const fi = await fetch("/drinks?tab=3", { headers: { cookie: "ompu_lang=fi" } });
+      const fi = await fetch("/drinks?tab=2", { headers: { cookie: "ompu_lang=fi" } });
       assert.match(fi.text, /Kaksikielinen juoma/);
       assert.match(fi.text, /Suomalainen kuvaus/);
 
@@ -1532,7 +1565,7 @@ describe("Admin bilingual record fields", () => {
         category: "cocktails",
         price: "11",
       });
-      const fiInherited = await fetch("/drinks?tab=3", { headers: { cookie: "ompu_lang=fi" } });
+      const fiInherited = await fetch("/drinks?tab=2", { headers: { cookie: "ompu_lang=fi" } });
       assert.match(fiInherited.text, /Bilingual Drink Updated/);
       assert.match(fiInherited.text, /English description updated/);
       assert.doesNotMatch(fiInherited.text, /Kaksikielinen/);
@@ -1547,7 +1580,7 @@ describe("Admin bilingual record fields", () => {
         category: "cocktails",
         price: "11",
       });
-      const enInherited = await fetch("/drinks?tab=3");
+      const enInherited = await fetch("/drinks?tab=2");
       assert.match(enInherited.text, /Vain suomi nimi/);
       assert.match(enInherited.text, /Vain suomi kuvaus/);
 
@@ -1785,6 +1818,339 @@ describe("Admin bilingual record fields", () => {
       assert.equal(matches[0].name_fi, "DJ Beta");
     } finally {
       fs.writeFileSync(djsPath, backup);
+    }
+  });
+});
+
+// --- Safe link rendering ---
+
+describe("Safe link rendering", () => {
+  const fi = { cookie: "ompu_lang=fi" };
+
+  async function withArtDescription(text, fn) {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    try {
+      const site = JSON.parse(backup);
+      site.art_description = text;
+      site.art_description_fi = text;
+      fs.writeFileSync(sitePath, JSON.stringify(site, null, 2));
+      await fn();
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  }
+
+  it("renders valid http and https links as secure anchors", async () => {
+    await withArtDescription("[Facebook](https://www.facebook.com/OmPuGalleria) · [Instagram](https://www.instagram.com/ompugalleria/) · [HTTP](http://example.com)", async () => {
+      const { text } = await fetch("/art");
+      assert.match(text, /<a href="https:\/\/www\.facebook\.com\/OmPuGalleria" target="_blank" rel="noopener noreferrer">Facebook<\/a>/);
+      assert.match(text, /<a href="https:\/\/www\.instagram\.com\/ompugalleria\/" target="_blank" rel="noopener noreferrer">Instagram<\/a>/);
+      assert.match(text, /<a href="http:\/\/example\.com" target="_blank" rel="noopener noreferrer">HTTP<\/a>/);
+      assert.match(text, / · /);
+    });
+  });
+
+  it("renders links inside paragraphs and multi-line text with paragraphs and line breaks", async () => {
+    await withArtDescription("Visit [our page](https://example.com) today.\nSecond line.\n\nNew paragraph.", async () => {
+      const { text } = await fetch("/art");
+      assert.match(text, /<p class="section-text">Visit <a href="https:\/\/example\.com" target="_blank" rel="noopener noreferrer">our page<\/a> today\.<br>Second line\.<\/p>/);
+      assert.match(text, /<p class="section-text">New paragraph\.<\/p>/);
+    });
+  });
+
+  it("leaves unsafe schemes and malformed links as inert plain text", async () => {
+    const unsafe = [
+      "[bad](javascript:alert(1))",
+      "[bad](data:text/html,hi)",
+      "[bad](vbscript:msgbox)",
+      "[bad](JaVaScRiPt:alert(1))",
+      "[unclosed](https://example.com",
+      "[no url]()",
+      "[](https://example.com)",
+      "[relative](/drinks)",
+    ].join(" ");
+    await withArtDescription(unsafe, async () => {
+      const { text } = await fetch("/art");
+      assert.doesNotMatch(text, /<a href="javascript:/i);
+      assert.doesNotMatch(text, /<a href="data:/i);
+      assert.doesNotMatch(text, /<a href="vbscript:/i);
+      assert.match(text, /\[bad\]\(javascript:alert\(1\)\)/);
+      assert.match(text, /\[unclosed\]\(https:\/\/example\.com/);
+      const descSection = text.slice(text.indexOf("art-description"), text.indexOf("artwork-list"));
+      assert.doesNotMatch(descSection, /<a /);
+    });
+  });
+
+  it("escapes raw HTML and scripts in admin text instead of rendering them", async () => {
+    await withArtDescription('<script>alert("xss")</script> <b>bold</b> & "quotes" [<img src=x onerror=alert(1)>](https://example.com)', async () => {
+      const { text } = await fetch("/art");
+      assert.doesNotMatch(text, /<script>alert/);
+      assert.doesNotMatch(text, /<b>bold<\/b>/);
+      assert.doesNotMatch(text, /<img src=x/);
+      assert.match(text, /&lt;script&gt;alert\(&quot;xss&quot;\)&lt;\/script&gt;/);
+      assert.match(text, /&lt;b&gt;bold&lt;\/b&gt; &amp; &quot;quotes&quot;/);
+      assert.match(text, /<a href="https:\/\/example\.com" target="_blank" rel="noopener noreferrer">&lt;img src=x onerror=alert\(1\)&gt;<\/a>/);
+    });
+  });
+
+  it("escapes HTML in drink, DJ and artist record text on public pages and admin rows", async () => {
+    const drinksBackup = fs.readFileSync(drinksPath, "utf-8");
+    const djsBackup = fs.readFileSync(djsPath, "utf-8");
+    const artistsBackup = fs.readFileSync(artistsPath, "utf-8");
+    const login = await fetch("/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: "password=" + TEST_PW,
+    });
+    const cookie = login.headers.get("set-cookie").split(";")[0];
+    const post = (path, body) => fetch(path, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", cookie },
+      body: new URLSearchParams(body).toString(),
+    });
+    try {
+      const drinkRes = await post("/admin/drinks", {
+        id: "0",
+        name: "XSS <b>Drink</b>",
+        description: '<script>alert(1)</script>',
+        category: "cocktails",
+        price: "9",
+      });
+      assert.doesNotMatch(drinkRes.text, /<b>Drink<\/b>/);
+      assert.match(drinkRes.text, /XSS &lt;b&gt;Drink&lt;\/b&gt;/);
+
+      const djRes = await post("/admin/djs", {
+        id: "0",
+        name: "XSS <i>DJ</i>",
+        date: "21/06/2027",
+        bio: "<script>alert(2)</script>",
+      });
+      assert.doesNotMatch(djRes.text, /<i>DJ<\/i>/);
+
+      const artistRes = await post("/admin/artists", {
+        id: "0",
+        name: "XSS Artist",
+        bio: "Bio with [link](https://example.com) and <script>alert(3)</script>",
+      });
+      assert.match(artistRes.text, /XSS Artist/);
+
+      const drinks = await fetch("/drinks?tab=2");
+      assert.match(drinks.text, /XSS &lt;b&gt;Drink&lt;\/b&gt;/);
+      assert.match(drinks.text, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+      assert.doesNotMatch(drinks.text, /<script>alert\(1\)/);
+
+      const djs = await fetch("/djs");
+      assert.match(djs.text, /XSS &lt;i&gt;DJ&lt;\/i&gt;/);
+      assert.doesNotMatch(djs.text, /<script>alert\(2\)/);
+
+      const art = await fetch("/art");
+      assert.match(art.text, /Bio with <a href="https:\/\/example\.com" target="_blank" rel="noopener noreferrer">link<\/a> and &lt;script&gt;alert\(3\)&lt;\/script&gt;/);
+      assert.doesNotMatch(art.text, /<script>alert\(3\)/);
+    } finally {
+      fs.writeFileSync(drinksPath, drinksBackup);
+      fs.writeFileSync(djsPath, djsBackup);
+      fs.writeFileSync(artistsPath, artistsBackup);
+    }
+  });
+
+  it("keeps home_content headings and paragraphs working with safe links", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    const login = await fetch("/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: "password=" + TEST_PW,
+    });
+    const cookie = login.headers.get("set-cookie").split(";")[0];
+    try {
+      await fetch("/admin/site/home", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded", cookie },
+        body: new URLSearchParams({
+          home_content: "## Heading\nParagraph with [inline](https://example.com) link.\n\n[Standalone](https://example.org)\n\n[Unsafe](javascript:alert(1))",
+        }).toString(),
+      });
+      const { text } = await fetch("/");
+      assert.match(text, /<section class="section reveal">\s*<h2 class="section-title">Heading<\/h2>/);
+      assert.match(text, /<p class="section-text">Paragraph with <a href="https:\/\/example\.com" target="_blank" rel="noopener noreferrer">inline<\/a> link\.<\/p>/);
+      assert.match(text, /<a href="https:\/\/example\.org" class="nav-link" style="font-size:0.85rem" target="_blank" rel="noopener noreferrer">Standalone<\/a>/);
+      assert.doesNotMatch(text, /<a href="javascript:/);
+      assert.match(text, /\[Unsafe\]\(javascript:alert\(1\)\)/);
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("shares neutral text identically across languages", async () => {
+    for (const headers of [{}, fi]) {
+      const home = await fetch("/", { headers });
+      assert.match(home.text, /Siltasaarenkatu 15/);
+      assert.match(home.text, /18\+/);
+      assert.match(home.text, /Ompunniko@gmail\.com/);
+      assert.match(home.text, /0975356968/);
+      const drinks = await fetch("/drinks?tab=2", { headers });
+      assert.match(drinks.text, /Ompu Mule/);
+      assert.match(drinks.text, /€10/);
+      const djs = await fetch("/djs", { headers });
+      assert.match(djs.text, /DJ Solstice/);
+    }
+  });
+});
+
+// --- Art description admin editing ---
+
+describe("Art description admin editing", () => {
+  let adminCookie;
+
+  function postForm(path, body) {
+    return fetch(path, {
+      method: "POST",
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        cookie: adminCookie,
+      },
+      body: new URLSearchParams(body).toString(),
+    });
+  }
+
+  before(async () => {
+    const res = await fetch("/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: "password=" + TEST_PW,
+    });
+    adminCookie = res.headers.get("set-cookie").split(";")[0];
+  });
+
+  it("saves art_description for both languages and returns only that section with Saved", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    try {
+      const res = await postForm("/admin/site/texts/art", {
+        art_description: "EN gallery [Link](https://example.com)",
+        art_description_fi: "FI galleria [Linkki](https://example.fi)",
+      });
+      assert.match(res.text, /id="site-art"/);
+      assert.match(res.text, /Saved/);
+      assert.doesNotMatch(res.text, /<!DOCTYPE html>/);
+      assert.doesNotMatch(res.text, /id="site-hero"/);
+      assert.doesNotMatch(res.text, /id="site-home"/);
+      assert.doesNotMatch(res.text, /id="site-footer"/);
+
+      const saved = JSON.parse(fs.readFileSync(sitePath, "utf-8"));
+      assert.equal(saved.art_description, "EN gallery [Link](https://example.com)");
+      assert.equal(saved.art_description_fi, "FI galleria [Linkki](https://example.fi)");
+
+      const en = await fetch("/art");
+      assert.match(en.text, /EN gallery <a href="https:\/\/example\.com" target="_blank" rel="noopener noreferrer">Link<\/a>/);
+      assert.doesNotMatch(en.text, /FI galleria/);
+      const fi = await fetch("/art", { headers: { cookie: "ompu_lang=fi" } });
+      assert.match(fi.text, /FI galleria <a href="https:\/\/example\.fi" target="_blank" rel="noopener noreferrer">Linkki<\/a>/);
+      assert.doesNotMatch(fi.text, /EN gallery/);
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("inherits the other language when one is blank and hides the section when both are blank", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    try {
+      await postForm("/admin/site/texts/art", {
+        art_description: "Only English",
+        art_description_fi: "",
+      });
+      assert.match((await fetch("/art", { headers: { cookie: "ompu_lang=fi" } })).text, /Only English/);
+
+      await postForm("/admin/site/texts/art", {
+        art_description: "",
+        art_description_fi: "Vain suomi",
+      });
+      assert.match((await fetch("/art")).text, /Vain suomi/);
+
+      const cleared = await postForm("/admin/site/texts/art", {
+        art_description: "",
+        art_description_fi: "",
+      });
+      assert.match(cleared.text, /Both empty/);
+      for (const headers of [{}, { cookie: "ompu_lang=fi" }]) {
+        const art = await fetch("/art", { headers });
+        assert.doesNotMatch(art.text, /art-description/);
+        assert.doesNotMatch(art.text, /Vain suomi|Only English/);
+        assert.match(art.text, /artwork-list/);
+      }
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("falls back to the bundled seed for legacy site data without art_description", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    try {
+      const legacy = JSON.parse(backup);
+      delete legacy.art_description;
+      delete legacy.art_description_fi;
+      const raw = JSON.stringify(legacy, null, 2);
+      fs.writeFileSync(sitePath, raw);
+      for (const headers of [{}, { cookie: "ompu_lang=fi" }]) {
+        const art = await fetch("/art", { headers });
+        assert.match(art.text, /Joonika/);
+        assert.match(art.text, /<a href="https:\/\/www\.facebook\.com\/OmPuGalleria" target="_blank" rel="noopener noreferrer">Facebook<\/a>/);
+      }
+      assert.equal(fs.readFileSync(sitePath, "utf-8"), raw, "GET must not rewrite legacy data");
+    } finally {
+      fs.writeFileSync(sitePath, backup);
+    }
+  });
+
+  it("shows the link syntax hint where rich-text fields are edited", async () => {
+    const site = await fetch("/admin/site", { headers: { cookie: adminCookie } });
+    assert.match(site.text, /Write a link as <code>\[Link text\]\(https:\/\/example\.com\)<\/code>/);
+    const artistForm = await fetch("/admin/art", { headers: { cookie: adminCookie } });
+    assert.match(artistForm.text, /Links: <code>\[Label\]\(https:\/\/example\.com\)<\/code>/);
+    const drinkEdit = await fetch("/admin/drinks/edit/1", { headers: { cookie: adminCookie } });
+    assert.match(drinkEdit.text, /Links: <code>\[Label\]\(https:\/\/example\.com\)<\/code>/);
+  });
+
+  it("renders multiline textarea values verbatim and round-trips them without accumulating indentation", async () => {
+    const backup = fs.readFileSync(sitePath, "utf-8");
+    const textareaValue = (html, label) => {
+      const m = html.match(new RegExp(`<textarea[^>]*aria-label="${label}">([\\s\\S]*?)</textarea>`));
+      assert.ok(m, `textarea for ${label} found`);
+      return m[1]
+        .replace(/&#39;/g, "'")
+        .replace(/&quot;/g, '"')
+        .replace(/&gt;/g, ">")
+        .replace(/&lt;/g, "<")
+        .replace(/&amp;/g, "&");
+    };
+    const hiddenValue = (html, name) => {
+      const m = html.match(new RegExp(`<input type="hidden" name="${name}" value="([^"]*)" data-lang-hidden`));
+      assert.ok(m, `hidden input for ${name} found`);
+      return m[1]
+        .replace(/&#13;/g, "\r")
+        .replace(/&#10;/g, "\n")
+        .replace(/&#39;/g, "'")
+        .replace(/&quot;/g, '"')
+        .replace(/&gt;/g, ">")
+        .replace(/&lt;/g, "<")
+        .replace(/&amp;/g, "&");
+    };
+    try {
+      const value = "Joonika — Om'pu's gallerist. 045 261 3000\n\n[Facebook](https://www.facebook.com/OmPuGalleria) · [Instagram](https://www.instagram.com/ompugalleria/)";
+      await postForm("/admin/site/texts/art", { art_description: value, art_description_fi: "" });
+
+      const page = await fetch("/admin/site", { headers: { cookie: adminCookie } });
+      assert.equal(textareaValue(page.text, "Art Description English"), value);
+      const seed = JSON.parse(backup);
+      assert.equal(textareaValue(page.text, "Homepage Content English"), seed.home_content);
+      assert.equal(hiddenValue(page.text, "home_content"), seed.home_content);
+      assert.equal(hiddenValue(page.text, "home_content_fi"), seed.home_content_fi);
+      assert.equal(hiddenValue(page.text, "art_description"), value);
+
+      // Saving exactly what the box shows must not alter the stored value
+      await postForm("/admin/site/texts/art", { art_description: value, art_description_fi: "" });
+      const saved = JSON.parse(fs.readFileSync(sitePath, "utf-8"));
+      assert.equal(saved.art_description, value);
+    } finally {
+      fs.writeFileSync(sitePath, backup);
     }
   });
 });

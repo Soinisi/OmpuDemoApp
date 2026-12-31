@@ -114,9 +114,324 @@
   {
     "id": 15,
     "image": "",
-    "name": "DJ Simo",
-    "date": "2026-09-18",
-    "time": "21:00",
+    "name": "Dj Dee",
+    "date": "2026-10-01",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 16,
+    "image": "",
+    "name": "Easyriders",
+    "date": "2026-10-02",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 17,
+    "image": "",
+    "name": "K.E.R.",
+    "date": "2026-10-03",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 18,
+    "image": "",
+    "name": "Polarsoul",
+    "date": "2026-10-04",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 19,
+    "image": "",
+    "name": "Didier",
+    "date": "2026-10-08",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 20,
+    "image": "",
+    "name": "K.E.R.",
+    "date": "2026-10-09",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 21,
+    "image": "",
+    "name": "Gimme A Break",
+    "date": "2026-10-10",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 22,
+    "image": "",
+    "name": "Wel-Z",
+    "date": "2026-10-11",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 23,
+    "image": "",
+    "name": "Koo-Blank",
+    "date": "2026-10-15",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 24,
+    "image": "",
+    "name": "Jukka Vuokko",
+    "date": "2026-10-16",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 25,
+    "image": "",
+    "name": "Lovroc",
+    "date": "2026-10-17",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 26,
+    "image": "",
+    "name": "Juana El Huffe",
+    "date": "2026-10-18",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 27,
+    "image": "",
+    "name": "Didier",
+    "date": "2026-10-22",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 28,
+    "image": "",
+    "name": "Veikko",
+    "date": "2026-10-23",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 29,
+    "image": "",
+    "name": "Standard",
+    "date": "2026-10-24",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 30,
+    "image": "",
+    "name": "Pink Luxus",
+    "date": "2026-10-25",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 31,
+    "image": "",
+    "name": "Dj Mutual",
+    "date": "2026-10-29",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 32,
+    "image": "",
+    "name": "Jimi",
+    "date": "2026-10-30",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 33,
+    "image": "",
+    "name": "Henkka",
+    "date": "2026-10-31",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 34,
+    "image": "",
+    "name": "Tixa",
+    "date": "2026-12-03",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 35,
+    "image": "",
+    "name": "Jukka Vuokko",
+    "date": "2026-12-04",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 36,
+    "image": "",
+    "name": "K.E.R.",
+    "date": "2026-12-05",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 37,
+    "image": "",
+    "name": "Polarsoul",
+    "date": "2026-12-06",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 38,
+    "image": "",
+    "name": "Didier",
+    "date": "2026-12-10",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 39,
+    "image": "",
+    "name": "Easyriders",
+    "date": "2026-12-11",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 40,
+    "image": "",
+    "name": "Gimme A Break",
+    "date": "2026-12-12",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 41,
+    "image": "",
+    "name": "Jussi Peevox",
+    "date": "2026-12-13",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 42,
+    "image": "",
+    "name": "Koo-Blank",
+    "date": "2026-12-17",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 43,
+    "image": "",
+    "name": "Veikko",
+    "date": "2026-12-18",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 44,
+    "image": "",
+    "name": "Lovroc",
+    "date": "2026-12-19",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 45,
+    "image": "",
+    "name": "Juana El Huffe",
+    "date": "2026-12-20",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 46,
+    "image": "",
+    "name": "Wel-Z",
+    "date": "2026-12-24",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 47,
+    "image": "",
+    "name": "Lovroc",
+    "date": "2026-12-25",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 48,
+    "image": "",
+    "name": "K.E.R.",
+    "date": "2026-12-26",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 49,
+    "image": "",
+    "name": "Dj Aito Pystynen",
+    "date": "2026-12-27",
+    "time": "",
+    "genre": "",
+    "bio": ""
+  },
+  {
+    "id": 50,
+    "image": "",
+    "name": "DJ Mutual",
+    "date": "2026-12-31",
+    "time": "",
     "genre": "",
     "bio": ""
   }

@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Safe link syntax `[Label](https://example.com)` in admin-managed public text: http/https links render as clickable links opening in a new tab (`target="_blank" rel="noopener noreferrer"`), while unsafe schemes, malformed links and raw HTML stay escaped plain text. Applies to site texts, homepage content, drink, DJ, artist and artwork text, with link-syntax helper text in the admin forms. (#37)
+- Admin-editable bilingual Art page description (`art_description` / `art_description_fi`) rendered on `/art` above Artists and Artworks, with EN/FI editing on `/admin/site` and seed defaults. (#37)
+- Full bilingual EN/FI public copy staged in the dev seed data: English hero tagline `Drinks. Music. Art.` and Finnish `Juomaa, Musiikkia, Taidetta.`, translated homepage content, subtitles and drink descriptions, and production-derived drinks, DJs and artworks. (#37)
+
+### Changed
+- Gallery contact info (Joonika and the gallery's Facebook/Instagram links) moves from pseudo-artist cards into the Art page description; the dev seed no longer carries fictional demo artists. (#37)
+
+### Fixed
+- Admin-managed public text no longer renders raw HTML — all site, drink, DJ, artist and artwork text is escaped on public pages and in admin list rows. (#37)
+- Multiline admin text values (homepage content, art description, opening hours) no longer accumulate layout indentation on every save: textarea content and hidden language inputs now round-trip verbatim. (#37)
+- Finnish public-copy typos and broken whitespace fixed (`Hanassa on Olvia…`, drink description spelling slips, homepage indentation debris). (#37)
+
 ## [1.2.0] - 2026-12-25
 
 ### Added

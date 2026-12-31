@@ -58,7 +58,7 @@ ADMIN_PASSWORD=yourpass node server.js
 | `/admin` | Login page; `POST /admin/login` sets the signed role cookie + `snapshotBlobs()`, `POST /admin/logout` clears it |
 | `/admin/drinks`, `/admin/djs`, `/admin/art` | CRUD — list, add (`POST`), edit (`GET /edit/:id`), cancel (`GET /cancel/:id`), delete (`DELETE /:id`) |
 | `/admin/djs/bulk` | Bulk DJ import from a text list (`POST`) |
-| `/admin/site` | Hero image, tagline, hours, homepage content, backups list (htmx sub-routes `/remove-hero`, `/texts`, `/texts/footer`, `/home`) |
+| `/admin/site` | Hero image, tagline, hours, homepage content, art page description, backups list (htmx sub-routes `/remove-hero`, `/texts`, `/texts/footer`, `/texts/art`, `/home`) |
 | `/admin/backups` | List / `GET /:ts/download` / `POST /:ts/restore` data snapshots |
 | `/admin/artists` | Artists CRUD sub-routes (`POST`, `/edit/:id`, `/cancel/:id`, `DELETE /:id`) — no standalone page, lives on `/admin/art` |
 
@@ -107,7 +107,7 @@ ADMIN_PASSWORD=yourpass node server.js
 - Don't commit `site.json` changes — inline backup/restore in tests that modify it
 
 ## Tests
-- Node built-in test runner: `npm test` — 95 tests across 15 suites
+- Node built-in test runner: `npm test` — 107 tests across 17 suites
 - `findRowId(html, prefix, name)` helper — finds an item's DOM id by scanning for the row id attribute before the name text
 - Inline backup/restore pattern: read file before POST, `fs.writeFileSync` after assertions — prevents test artifacts
 - Top-level `after` hook restores all data files as safety net

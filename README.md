@@ -22,12 +22,12 @@ Local admin changes write to tracked files in `data/` and `public/images/`, so y
 | `/` | Home — hero, room description, drinks/music teasers, rules, location |
 | `/drinks` | Menu — tabs for Beer &amp; Cider &amp; Others, Wine, Hard Spirits, Cocktails |
 | `/djs` | Lineup — upcoming sets, toggle past sets |
-| `/art` | Art page — artists and artworks |
+| `/art` | Art page — gallery description, artists and artworks |
 | `/admin` | Login — enter the ADMIN_PASSWORD |
 | `/admin/drinks` | Add, edit, delete drinks |
 | `/admin/djs` | Add, edit, delete DJs |
 | `/admin/art` | Manage artists and artworks |
-| `/admin/site` | Hero, tagline, hours, homepage content, data backups |
+| `/admin/site` | Hero, tagline, hours, homepage content, art page description, data backups |
 
 ## How it works
 
@@ -36,7 +36,7 @@ Local admin changes write to tracked files in `data/` and `public/images/`, so y
 - **Data** — drinks, DJs, artworks, artists, and site settings live as JSON files in `data/`. Admin panel writes changes back with `fs.writeFileSync`. No database.
 - **Images** — upload via admin forms (multer). Stored in `public/images/` locally. Displayed blended: grayscale, low opacity, organic shapes.
 - **Auth** — signed HMAC cookie carrying a role. Three roles via passwords: `ADMIN_PASSWORD` (master), `DJ_PASSWORD` (DJs only), `ART_PASSWORD` (art only).
-- **Languages** — public pages switch between English (default) and Finnish via the EN/FI nav switcher, stored in the `ompu_lang` cookie. Admin stays in English. Every admin-editable text field has a per-field EN/FI toggle editing the same box; English lives in the existing field and Finnish in an optional `_fi` sibling (e.g. `hero_tagline_fi`, `name_fi`). A blank language inherits the other; both blank renders empty (required names must be set in at least one language). Editable site default texts live in `data/site.json` for both languages rather than in code; code-owned UI labels stay in `server.js`.
+- **Languages** — public pages switch between English (default) and Finnish via the EN/FI nav switcher, stored in the `ompu_lang` cookie. Admin stays in English. Every admin-editable text field has a per-field EN/FI toggle editing the same box; English lives in the existing field and Finnish in an optional `_fi` sibling (e.g. `hero_tagline_fi`, `name_fi`). A blank language inherits the other; both blank renders empty (required names must be set in at least one language). Editable site default texts live in `data/site.json` for both languages rather than in code; code-owned UI labels stay in `server.js`. Admin text renders escaped; `[Label](https://example.com)` becomes a clickable link opening in a new tab (http/https only — other schemes and raw HTML stay plain text).
 - **Backups** — every admin login auto-snapshots all JSON data to Netlify Blobs. Last 50 kept. Restore from `/admin/site`. Local mode skips backups.
 - **Netlify** — production admin changes use Netlify Blobs for persistent data and uploaded images.
 
