@@ -7,7 +7,7 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 ## [Unreleased]
 
 ### Added
-- Public location section at the end of the home page with the Siltasaarenkatu 15, Helsinki address, an embedded Google Map, and an accessible Google Maps link in English and Finnish, also linked from every page footer without overriding admin-managed site texts. (#35)
+- Public location section at the end of the home page with the Siltasaarenkatu 15, Helsinki address and a clickable embedded Google Map that opens Google Maps in a new tab, with accessible English and Finnish labels, without overriding admin-managed site texts or footer addresses. (#35)
 
 ## [1.2.0] - 2026-12-25
 

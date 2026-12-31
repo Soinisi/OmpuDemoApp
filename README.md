@@ -19,7 +19,7 @@ Local admin changes write to tracked files in `data/` and `public/images/`, so y
 
 | Path | Content |
 |------|---------|
-| `/` | Home — hero, room description, drinks/music teasers, rules, embedded Google Map location |
+| `/` | Home — hero, room description, drinks/music teasers, rules, clickable embedded Google Map location |
 | `/drinks` | Menu — tabs for Beer &amp; Cider &amp; Others, Wine, Hard Spirits, Cocktails |
 | `/djs` | Lineup — upcoming sets, toggle past sets |
 | `/art` | Art page — artists and artworks |

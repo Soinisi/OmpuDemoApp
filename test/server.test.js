@@ -137,19 +137,17 @@ describe("Google Maps location", () => {
   const mapsUrl = "https://www.google.com/maps/search/?api=1&amp;query=" + encodeURIComponent("Siltasaarenkatu 15, Helsinki");
   const embedUrl = "https://www.google.com/maps?q=" + encodeURIComponent("Siltasaarenkatu 15, Helsinki") + "&amp;z=15&amp;output=embed";
 
-  it("renders an accessible location section, embedded map, and Google Maps link in both languages", async () => {
-    for (const { headers, heading, linkText, ariaLabel, iframeTitle } of [
+  it("renders an accessible location section with a clickable embedded map in both languages", async () => {
+    for (const { headers, heading, ariaLabel, iframeTitle } of [
       {
         headers: {},
         heading: "Location",
-        linkText: "Open in Google Maps",
         ariaLabel: "Open Siltasaarenkatu 15, Helsinki in Google Maps (opens in a new tab)",
         iframeTitle: "Map showing Siltasaarenkatu 15, Helsinki",
       },
       {
         headers: fi,
         heading: "Sijainti",
-        linkText: "Avaa Google Mapsissa",
         ariaLabel: "Avaa Siltasaarenkatu 15, Helsinki Google Mapsissa (uusi välilehti)",
         iframeTitle: "Kartta: Siltasaarenkatu 15, Helsinki",
       },
@@ -159,18 +157,18 @@ describe("Google Maps location", () => {
       assert.match(text, /<section class="section location reveal" id="location" aria-labelledby="location-title">/);
       assert.match(text, new RegExp(`<h2 class="section-title" id="location-title">${heading}</h2>`));
       assert.match(text, /<p class="location-address">Siltasaarenkatu 15, Helsinki<\/p>/);
-      assert.ok(text.includes(`href="${mapsUrl}"`));
-      const sectionLink = text.match(/<a class="location-link"[^>]*>[^<]*<\/a>/)[0];
-      assert.ok(sectionLink.includes(`href="${mapsUrl}"`));
-      assert.match(sectionLink, /target="_blank"/);
-      assert.match(sectionLink, /rel="noopener noreferrer"/);
-      assert.ok(sectionLink.includes(`aria-label="${ariaLabel}"`));
-      assert.ok(sectionLink.endsWith(`>${linkText}</a>`));
       const iframe = text.match(/<iframe class="location-map-frame"[^>]*><\/iframe>/)[0];
       assert.ok(iframe.includes(`src="${embedUrl}"`));
       assert.ok(iframe.includes(`title="${iframeTitle}"`));
       assert.match(iframe, /loading="lazy"/);
       assert.match(iframe, /allowfullscreen/);
+      const overlay = text.match(/<a class="location-map-overlay"[^>]*><\/a>/)[0];
+      assert.ok(overlay.includes(`href="${mapsUrl}"`));
+      assert.match(overlay, /target="_blank"/);
+      assert.match(overlay, /rel="noopener noreferrer"/);
+      assert.match(overlay, /hx-boost="false"/);
+      assert.ok(overlay.includes(`aria-label="${ariaLabel}"`));
+      assert.ok(text.indexOf('class="location-map-frame"') < text.indexOf('class="location-map-overlay"'));
     }
   });
 
@@ -187,9 +185,9 @@ describe("Google Maps location", () => {
     }
   });
 
-  it("encodes the address in the Google Maps link and embed URLs with no raw spaces", async () => {
+  it("encodes the address in the Google Maps overlay and embed URLs with no raw spaces", async () => {
     const { text } = await fetch("/");
-    const href = text.match(/<a class="location-link" href="([^"]+)"/)[1];
+    const href = text.match(/<a class="location-map-overlay" href="([^"]+)"/)[1];
     const url = href.replace(/&amp;/g, "&");
     assert.equal(url, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Siltasaarenkatu 15, Helsinki"));
     assert.match(url, /Siltasaarenkatu%2015%2C%20Helsinki/);
@@ -201,13 +199,19 @@ describe("Google Maps location", () => {
     assert.doesNotMatch(embedSrc, / /);
   });
 
-  it("links to Google Maps from every public page footer", async () => {
+  it("removes the separate map links while keeping footer address text on every public page", async () => {
     for (const page of ["/", "/drinks", "/djs", "/art"]) {
       const { text } = await fetch(page);
-      assert.match(text, /<a class="footer-map-link" href="[^"]*Siltasaarenkatu%2015%2C%20Helsinki"[^>]*>Open in Google Maps<\/a>/);
+      assert.doesNotMatch(text, /class="location-link"|class="footer-map-link"|role="link"/);
+      assert.doesNotMatch(text, />Open in Google Maps</);
     }
+    const home = await fetch("/");
+    assert.equal((home.text.match(/google\.com\/maps/g) || []).length, 2, "one embedded iframe and one overlay link on home");
+    const other = await fetch("/drinks");
+    assert.doesNotMatch(other.text, /google\.com\/maps/);
+    assert.match(other.text, /<footer class="footer">\s*<p>[^<]*42 Vinyl Lane[^<]*<\/p>\s*<\/footer>/);
     const finnish = await fetch("/drinks", { headers: fi });
-    assert.match(finnish.text, /<a class="footer-map-link" href="[^"]*Siltasaarenkatu%2015%2C%20Helsinki"[^>]*>Avaa Google Mapsissa<\/a>/);
+    assert.match(finnish.text, /<footer class="footer">\s*<p>[^<]*Siltasaarenkatu 15[^<]*<\/p>\s*<\/footer>/);
   });
 
   it("keeps admin-managed footer addresses and production data unchanged while pinning Siltasaarenkatu 15", async () => {

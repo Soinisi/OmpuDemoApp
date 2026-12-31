@@ -603,24 +603,7 @@ a:hover { color: var(--orange-warm); }
   overflow-wrap: anywhere;
 }
 
-.location-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.6rem 1.25rem;
-  background: var(--orange);
-  color: var(--black);
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  transition: background 0.2s;
-}
-
-.location-link:hover { background: var(--orange-warm); color: var(--black); }
-
-.location-map { margin-top: 1rem; }
+.location-map { position: relative; margin-top: 1rem; }
 
 .location-map-frame {
   display: block;
@@ -628,7 +611,18 @@ a:hover { color: var(--orange-warm); }
   height: 280px;
   border: 1px solid var(--divider);
   background: #1A1A1A;
+  pointer-events: none;
 }
+
+.location-map-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.location-map-overlay:hover { box-shadow: inset 0 0 0 2px var(--orange); }
+
+.location-map-overlay:focus { outline: 2px solid var(--orange); outline-offset: 3px; }
 
 /* ==============================
    Footer
@@ -641,15 +635,6 @@ a:hover { color: var(--orange-warm); }
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.footer-map-link {
-  display: inline-block;
-  margin-top: 0.75rem;
-  min-height: 44px;
-  padding: 0.75rem 0.25rem;
-  color: var(--orange);
-  font-weight: 600;
 }
 
 /* ==============================

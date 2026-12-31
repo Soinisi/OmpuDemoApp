@@ -156,7 +156,6 @@ const STRINGS = {
     "lang.fi": "Finnish",
     "home.title": "Home",
     "location.title": "Location",
-    "location.maps": "Open in Google Maps",
     "location.mapsAria": "Open Siltasaarenkatu 15, Helsinki in Google Maps (opens in a new tab)",
     "location.mapTitle": "Map showing Siltasaarenkatu 15, Helsinki",
     "drinks.title": "Drinks",
@@ -189,7 +188,6 @@ const STRINGS = {
     "lang.fi": "suomi",
     "home.title": "Etusivu",
     "location.title": "Sijainti",
-    "location.maps": "Avaa Google Mapsissa",
     "location.mapsAria": "Avaa Siltasaarenkatu 15, Helsinki Google Mapsissa (uusi välilehti)",
     "location.mapTitle": "Kartta: Siltasaarenkatu 15, Helsinki",
     "drinks.title": "Juomat",
@@ -475,21 +473,17 @@ const LOCATION_ADDRESS = "Siltasaarenkatu 15, Helsinki";
 const LOCATION_MAPS_URL = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(LOCATION_ADDRESS);
 const LOCATION_EMBED_URL = "https://www.google.com/maps?q=" + encodeURIComponent(LOCATION_ADDRESS) + "&z=15&output=embed";
 
-function locationMapLink(lang, className) {
-  const aria = escapeHtml(translate(lang, "location.mapsAria"));
-  return `<a class="${className}" href="${escapeHtml(LOCATION_MAPS_URL)}" target="_blank" rel="noopener noreferrer" hx-boost="false" aria-label="${aria}">${translate(lang, "location.maps")}</a>`;
-}
-
 function locationSection(lang) {
+  const aria = escapeHtml(translate(lang, "location.mapsAria"));
   return `
 <section class="section location reveal" id="location" aria-labelledby="location-title">
   <h2 class="section-title" id="location-title">${translate(lang, "location.title")}</h2>
   <div class="location-card">
     <p class="location-address">${escapeHtml(LOCATION_ADDRESS)}</p>
-    ${locationMapLink(lang, "location-link")}
   </div>
   <div class="location-map">
     <iframe class="location-map-frame" src="${escapeHtml(LOCATION_EMBED_URL)}" title="${escapeHtml(translate(lang, "location.mapTitle"))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    <a class="location-map-overlay" href="${escapeHtml(LOCATION_MAPS_URL)}" target="_blank" rel="noopener noreferrer" hx-boost="false" aria-label="${aria}"></a>
   </div>
 </section>`;
 }
@@ -532,7 +526,6 @@ ${indent(body, 4)}
   </main>
   <footer class="footer">
     <p>${footerParts.join(" &nbsp;|&nbsp; ")}</p>
-    ${locationMapLink(lang, "footer-map-link")}
   </footer>
 </body>
 </html>`;
