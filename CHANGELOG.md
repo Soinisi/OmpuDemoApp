@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Public location section with the Siltasaarenkatu 15, Helsinki address and an accessible Google Maps link in English and Finnish, also linked from every page footer without overriding admin-managed site texts. (#35)
+
 ## [1.2.0] - 2026-12-25
 
 ### Added

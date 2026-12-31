@@ -579,6 +579,48 @@ a:hover { color: var(--orange-warm); }
 }
 
 /* ==============================
+   Location
+   ============================== */
+
+.location-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: #1A1A1A;
+  border-left: 3px solid var(--orange);
+}
+
+.location-address {
+  font-family: var(--hand);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.location-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.6rem 1.25rem;
+  background: var(--orange);
+  color: var(--black);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: background 0.2s;
+}
+
+.location-link:hover { background: var(--orange-warm); color: var(--black); }
+
+/* ==============================
    Footer
    ============================== */
 
@@ -589,6 +631,15 @@ a:hover { color: var(--orange-warm); }
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.footer-map-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  min-height: 44px;
+  padding: 0.75rem 0.25rem;
+  color: var(--orange);
+  font-weight: 600;
 }
 
 /* ==============================

@@ -155,6 +155,9 @@ const STRINGS = {
     "lang.en": "English",
     "lang.fi": "Finnish",
     "home.title": "Home",
+    "location.title": "Location",
+    "location.maps": "Open in Google Maps",
+    "location.mapsAria": "Open Siltasaarenkatu 15, Helsinki in Google Maps (opens in a new tab)",
     "drinks.title": "Drinks",
     "drinks.tab.beerCiderOthers": "Beer, Cider &amp; Others",
     "drinks.tab.wine": "Wine",
@@ -184,6 +187,9 @@ const STRINGS = {
     "lang.en": "englanti",
     "lang.fi": "suomi",
     "home.title": "Etusivu",
+    "location.title": "Sijainti",
+    "location.maps": "Avaa Google Mapsissa",
+    "location.mapsAria": "Avaa Siltasaarenkatu 15, Helsinki Google Mapsissa (uusi välilehti)",
     "drinks.title": "Juomat",
     "drinks.tab.beerCiderOthers": "Olut, siideri ja muut",
     "drinks.tab.wine": "Viini",
@@ -463,6 +469,25 @@ function langSwitcher(lang, next) {
     </div>`;
 }
 
+const LOCATION_ADDRESS = "Siltasaarenkatu 15, Helsinki";
+const LOCATION_MAPS_URL = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(LOCATION_ADDRESS);
+
+function locationMapLink(lang, className) {
+  const aria = escapeHtml(translate(lang, "location.mapsAria"));
+  return `<a class="${className}" href="${escapeHtml(LOCATION_MAPS_URL)}" target="_blank" rel="noopener noreferrer" hx-boost="false" aria-label="${aria}">${translate(lang, "location.maps")}</a>`;
+}
+
+function locationSection(lang) {
+  return `
+<section class="section location reveal" id="location" aria-labelledby="location-title">
+  <h2 class="section-title" id="location-title">${translate(lang, "location.title")}</h2>
+  <div class="location-card">
+    <p class="location-address">${escapeHtml(LOCATION_ADDRESS)}</p>
+    ${locationMapLink(lang, "location-link")}
+  </div>
+</section>`;
+}
+
 function layout(title, body, opts = {}) {
   const lang = opts.lang === "fi" ? "fi" : "en";
   const tr = (key) => translate(lang, key);
@@ -501,6 +526,7 @@ ${indent(body, 4)}
   </main>
   <footer class="footer">
     <p>${footerParts.join(" &nbsp;|&nbsp; ")}</p>
+    ${locationMapLink(lang, "footer-map-link")}
   </footer>
 </body>
 </html>`;
@@ -558,7 +584,7 @@ app.get("/", asyncHandler(async (req, res) => {
     ${hoursLines.map(escapeHtml).join('<span class="hero-dot"></span>')}
   </div>
 </div>
-
+${locationSection(lang)}
 ${bodyContent}`,
       { lang, next: req.originalUrl, footerHours: siteText(site, "footer_hours", lang), footerAddress: siteText(site, "footer_address", lang), footerRule: siteText(site, "footer_rule", lang) }
     )
