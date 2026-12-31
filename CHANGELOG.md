@@ -18,6 +18,7 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - Admin-managed public text no longer renders raw HTML — all site, drink, DJ, artist and artwork text is escaped on public pages and in admin list rows. (#37)
 - Multiline admin text values (homepage content, art description, opening hours) no longer accumulate layout indentation on every save: textarea content and hidden language inputs now round-trip verbatim. (#37)
 - Finnish public-copy typos and broken whitespace fixed (`Hanassa on Olvia…`, drink description spelling slips, homepage indentation debris). (#37)
+- Multiline hero opening hours wrap on narrow screens instead of clipping. (#37)
 
 ## [1.2.0] - 2026-12-25
 
