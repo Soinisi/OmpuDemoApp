@@ -151,6 +151,8 @@ a:hover { color: var(--orange-warm); }
 
 .hero-hours {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 0.75rem;
   font-family: var(--hand);
