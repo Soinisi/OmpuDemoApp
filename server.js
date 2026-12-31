@@ -82,9 +82,9 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-// Admin-managed text: escape everything, render [Label](http(s)://…) as safe links.
+// Admin-managed text: escape everything, render [Label](http(s)://… or /path) as safe links.
 // Unsafe schemes and malformed links stay escaped plain text.
-const SAFE_LINK = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi;
+const SAFE_LINK = /\[([^\]]+)\]\(((?:https?:\/\/|\/(?![/\\]))[^\s)]+)\)/gi;
 
 function safeRichText(text) {
   const raw = text == null ? "" : String(text);
@@ -154,7 +154,7 @@ function renderHomeContent(content) {
 }
 
 function renderParagraph(text) {
-  const linkMatch = text.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
+  const linkMatch = text.match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/(?![/\\]))[^\s)]+)\)$/i);
   if (linkMatch) {
     const label = linkMatch[1];
     const href = linkMatch[2];
@@ -869,7 +869,7 @@ function fieldLangPlaceholder(en, fi, lang, fallback) {
 
 let langFieldSeq = 0;
 
-const LINK_HINT = 'Links: <code>[Label](https://example.com)</code> — only http/https links become clickable.';
+const LINK_HINT = 'Links: <code>[Label](https://example.com)</code> — only http/https URLs and /paths become clickable.';
 
 function textFieldHtml(opts) {
   const name = opts.name;
@@ -1028,7 +1028,7 @@ function siteHomeSection(site, saved) {
     This is the main text visitors read on the homepage.<br>
     Lines starting with <code>## </code> become section headings.<br>
     Leave a blank line between paragraphs.<br>
-    Write a link as <code>[Link text](URL)</code>.<br>
+    Write a link as <code>[Link text](https://example.com)</code> — only http/https URLs and /paths become clickable.<br>
     Add or remove as many sections as you like.
   </p>
   <form hx-post="/admin/site/home" hx-target="#site-home" hx-swap="outerHTML">
@@ -1048,7 +1048,7 @@ function siteArtSection(site, saved) {
   return `
 <div class="admin-add-form" id="site-art">
   <h2>Art Page Description</h2>
-  <p class="admin-help">Shown on the Art page above Artists and Artworks — gallery contact info and links. Write a link as <code>[Link text](https://example.com)</code>; only http/https links become clickable. Leave a blank line between paragraphs.</p>
+  <p class="admin-help">Shown on the Art page above Artists and Artworks — gallery contact info and links. Write a link as <code>[Link text](https://example.com)</code> — only http/https URLs and /paths become clickable. Leave a blank line between paragraphs.</p>
   <form hx-post="/admin/site/texts/art" hx-target="#site-art" hx-swap="outerHTML">
     <div class="admin-field-stack admin-field-stack-wide">
       ${siteTextFieldsHtml(site, [

@@ -7,7 +7,7 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 ## [Unreleased]
 
 ### Added
-- Safe link syntax `[Label](https://example.com)` in admin-managed public text: http/https links render as clickable links opening in a new tab (`target="_blank" rel="noopener noreferrer"`), while unsafe schemes, malformed links and raw HTML stay escaped plain text. Applies to site texts, homepage content, drink, DJ, artist and artwork text, with link-syntax helper text in the admin forms. (#37)
+- Safe link syntax `[Label](https://example.com)` in admin-managed public text: http/https URLs and single-leading-slash same-site paths like `/drinks` render as clickable links opening in a new tab (`target="_blank" rel="noopener noreferrer"`), while unsafe schemes, protocol-relative `//host` or `/\host` URLs, malformed links and raw HTML stay escaped plain text. Applies to site texts, homepage content, drink, DJ, artist and artwork text, with link-syntax helper text in the admin forms. (#37)
 - Admin-editable bilingual Art page description (`art_description` / `art_description_fi`) rendered on `/art` above Artists and Artworks, with EN/FI editing on `/admin/site` and seed defaults. (#37)
 - Full bilingual EN/FI public copy staged in the dev seed data: English hero tagline `Drinks. Music. Art.` and Finnish `Juomaa, Musiikkia, Taidetta.`, translated homepage content, subtitles and drink descriptions, and production-derived drinks, DJs and artworks. (#37)
 

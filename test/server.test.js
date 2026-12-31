@@ -1850,6 +1850,17 @@ describe("Safe link rendering", () => {
     });
   });
 
+  it("renders same-site relative links and rejects protocol-relative or backslash forms", async () => {
+    await withArtDescription("[Menu](/drinks) [Evil](//evil.example) [Back](/\\evil.example)", async () => {
+      const { text } = await fetch("/art");
+      assert.match(text, /<a href="\/drinks" target="_blank" rel="noopener noreferrer">Menu<\/a>/);
+      const descSection = text.slice(text.indexOf("art-description"), text.indexOf("artwork-list"));
+      assert.equal((descSection.match(/<a /g) || []).length, 1);
+      assert.match(descSection, /\[Evil\]\(\/\/evil\.example\)/);
+      assert.match(descSection, /\[Back\]\(\/\\evil\.example\)/);
+    });
+  });
+
   it("renders links inside paragraphs and multi-line text with paragraphs and line breaks", async () => {
     await withArtDescription("Visit [our page](https://example.com) today.\nSecond line.\n\nNew paragraph.", async () => {
       const { text } = await fetch("/art");
@@ -1867,7 +1878,6 @@ describe("Safe link rendering", () => {
       "[unclosed](https://example.com",
       "[no url]()",
       "[](https://example.com)",
-      "[relative](/drinks)",
     ].join(" ");
     await withArtDescription(unsafe, async () => {
       const { text } = await fetch("/art");
@@ -1966,13 +1976,14 @@ describe("Safe link rendering", () => {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded", cookie },
         body: new URLSearchParams({
-          home_content: "## Heading\nParagraph with [inline](https://example.com) link.\n\n[Standalone](https://example.org)\n\n[Unsafe](javascript:alert(1))",
+          home_content: "## Heading\nParagraph with [inline](https://example.com) link.\n\n[Standalone](https://example.org)\n\n[See the menu](/drinks)\n\n[Unsafe](javascript:alert(1))",
         }).toString(),
       });
       const { text } = await fetch("/");
       assert.match(text, /<section class="section reveal">\s*<h2 class="section-title">Heading<\/h2>/);
       assert.match(text, /<p class="section-text">Paragraph with <a href="https:\/\/example\.com" target="_blank" rel="noopener noreferrer">inline<\/a> link\.<\/p>/);
       assert.match(text, /<a href="https:\/\/example\.org" class="nav-link" style="font-size:0.85rem" target="_blank" rel="noopener noreferrer">Standalone<\/a>/);
+      assert.match(text, /<a href="\/drinks" class="nav-link" style="font-size:0.85rem" target="_blank" rel="noopener noreferrer">See the menu<\/a>/);
       assert.doesNotMatch(text, /<a href="javascript:/);
       assert.match(text, /\[Unsafe\]\(javascript:alert\(1\)\)/);
     } finally {
