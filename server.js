@@ -84,7 +84,7 @@ function escapeHtml(str) {
 
 // Admin-managed text: escape everything, render [Label](http(s)://… or /path) as safe links.
 // Unsafe schemes and malformed links stay escaped plain text.
-const SAFE_LINK = /\[([^\]]+)\]\(((?:https?:\/\/|\/(?![/\\]))[^\s)]+)\)/gi;
+const SAFE_LINK = /\[([^\]]+)\]\(((?:https?:\/\/[^\s)]+|\/(?![/\\])[^\s)]*))\)/gi;
 
 function safeRichText(text) {
   const raw = text == null ? "" : String(text);
@@ -154,7 +154,7 @@ function renderHomeContent(content) {
 }
 
 function renderParagraph(text) {
-  const linkMatch = text.match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/(?![/\\]))[^\s)]+)\)$/i);
+  const linkMatch = text.match(/^\[([^\]]+)\]\(((?:https?:\/\/[^\s)]+|\/(?![/\\])[^\s)]*))\)$/i);
   if (linkMatch) {
     const label = linkMatch[1];
     const href = linkMatch[2];
