@@ -12,7 +12,7 @@ and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 - Full bilingual EN/FI public copy staged in the dev seed data: English hero tagline `Drinks. Music. Art.` and Finnish `Juomaa, Musiikkia, Taidetta.`, translated homepage content, subtitles and drink descriptions, and production-derived drinks, DJs and artworks. (#37)
 
 ### Changed
-- Gallery contact info (Joonika and the gallery's Facebook/Instagram links) moves from pseudo-artist cards into the Art page description; the dev seed no longer carries fictional demo artists. (#37)
+- Gallery contact info (Joonika and the gallery's Facebook `OmPuGalleria` / Instagram `@ompugalleria` links) moves from pseudo-artist cards into the Art page description; the dev seed no longer carries fictional demo artists. (#37)
 
 ### Fixed
 - Admin-managed public text no longer renders raw HTML — all site, drink, DJ, artist and artwork text is escaped on public pages and in admin list rows. (#37)

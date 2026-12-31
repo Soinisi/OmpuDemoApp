@@ -126,8 +126,8 @@ describe("Public pages", () => {
     assert.match(text, /Kultaiseni/);
     assert.match(text, /artwork-item/);
     assert.match(text, /Joonika — Om&#39;pu&#39;s gallerist\. Want your art at Om&#39;pu\? 045 261 3000/);
-    assert.match(text, /<a href="https:\/\/www\.facebook\.com\/OmPuGalleria" target="_blank" rel="noopener noreferrer">Facebook<\/a>/);
-    assert.match(text, /<a href="https:\/\/www\.instagram\.com\/ompugalleria\/" target="_blank" rel="noopener noreferrer">Instagram<\/a>/);
+    assert.match(text, /<a href="https:\/\/www\.facebook\.com\/OmPuGalleria" target="_blank" rel="noopener noreferrer">Facebook: OmPuGalleria<\/a>/);
+    assert.match(text, /<a href="https:\/\/www\.instagram\.com\/ompugalleria\/" target="_blank" rel="noopener noreferrer">Instagram: @ompugalleria<\/a>/);
     const descIndex = text.indexOf("art-description");
     const artworksIndex = text.indexOf("artwork-list");
     assert.ok(descIndex !== -1 && artworksIndex !== -1 && descIndex < artworksIndex, "description renders above artworks");
@@ -2105,7 +2105,7 @@ describe("Art description admin editing", () => {
       for (const headers of [{}, { cookie: "ompu_lang=fi" }]) {
         const art = await fetch("/art", { headers });
         assert.match(art.text, /Joonika/);
-        assert.match(art.text, /<a href="https:\/\/www\.facebook\.com\/OmPuGalleria" target="_blank" rel="noopener noreferrer">Facebook<\/a>/);
+        assert.match(art.text, /<a href="https:\/\/www\.facebook\.com\/OmPuGalleria" target="_blank" rel="noopener noreferrer">Facebook: OmPuGalleria<\/a>/);
       }
       assert.equal(fs.readFileSync(sitePath, "utf-8"), raw, "GET must not rewrite legacy data");
     } finally {
