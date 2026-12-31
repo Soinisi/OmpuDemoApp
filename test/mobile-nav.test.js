@@ -357,14 +357,14 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
   it("toggles languages in the same text box and updates inherited status live", async () => {
     const result = await measureLayout();
     const t = result.adminToggle;
-    assert.equal(t.enValue, "Drinks. Music. After dark.");
-    assert.equal(t.fiValue, "Juomat. Musiikki. Taide.");
+    assert.equal(t.enValue, "Drinks. Music. Art.");
+    assert.equal(t.fiValue, "Juomaa, Musiikkia, Taidetta.");
     assert.equal(t.clearedStatus, "Shared: FI inherits EN — Finnish visitors see the English text while FI is blank.");
-    assert.match(t.clearedPlaceholder, /^Inherits English: Drinks\. Music\. After dark\./);
+    assert.match(t.clearedPlaceholder, /^Inherits English: Drinks\. Music\. Art\./);
     assert.equal(t.fiHiddenAfter, "Uusi fi");
     assert.equal(t.typedStatus, "EN and FI set separately — each language shows its own text.");
-    assert.equal(t.enAfter, "Drinks. Music. After dark.");
-    assert.equal(t.enHidden, "Drinks. Music. After dark.");
+    assert.equal(t.enAfter, "Drinks. Music. Art.");
+    assert.equal(t.enHidden, "Drinks. Music. Art.");
     assert.match(t.enLabel, / English$/);
     assert.match(t.fiLabel, / Finnish$/);
     assert.equal(t.enLabelAfter, t.enLabel);
@@ -378,7 +378,7 @@ describe("Responsive nav layout", { skip: !CHROME && "no Chrome executable avail
       assert.equal(site.vw, width, `${label}: viewport width`);
       assert.equal(site.docSW, width, `${label}: no horizontal overflow`);
       assert.equal(site.overflow, 0, `${label}: controls within viewport`);
-      assert.equal(site.toggleCount, 18, `${label}: EN/FI toggles for 9 site fields`);
+      assert.equal(site.toggleCount, 20, `${label}: EN/FI toggles for 10 site fields`);
       assert.ok(site.toggleMinH >= 28, `${label}: toggle touch height ${site.toggleMinH}`);
       assert.ok(site.toggleMinW >= 32, `${label}: toggle touch width ${site.toggleMinW}`);
       assert.notEqual(site.helpBg, "rgba(0, 0, 0, 0)", `${label}: help panel background`);

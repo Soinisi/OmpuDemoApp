@@ -47,7 +47,7 @@ ADMIN_PASSWORD=yourpass node server.js
 - **Price handling:** stored as float internally; input `type="text"` accepts `8.5` or `8,5` via `parsePrice()`; display via `formatPrice()` — comma separator, 2 decimal places (`€8,50`), whole numbers no trailing zeros (`€8`)
 - **Date handling (DJs):** stored as `yyyy-mm-dd`; admin input `dd/mm/yyyy` text field via `parseEUDate()`/`formatEUDate()`; public display via `toLocaleDateString(lang === "fi" ? "fi-FI" : "en-GB", ...)`
 - **Admin dropdowns:** `categoryDropdown(selected)` helper generates `<select>` options to avoid duplication
-- **Homepage content:** `site.home_content` (EN) and `site.home_content_fi` (FI, optional) are mini-markdown — `## ` headings become `<section>` blocks, a `[label](url)` line becomes a link (rendered by `renderHomeContent()`)
+- **Homepage content:** `site.home_content` (EN) and `site.home_content_fi` (FI, optional) are mini-markdown — `## ` headings become `<section>` blocks, safe `[label](url)` links (http/https or `/path`) render via `safeRichText()` (rendered by `renderHomeContent()`)
 - **Admin bilingual fields:** each editable text field renders an EN/FI toggle editing one shared box; hidden inputs submit `<field>` and `<field>_fi`; inline status shows inherited/shared state (`Shared: FI inherits EN`); toggle and validation behavior live in `public/admin.js`, styles in `public/style.css`; site sections swap only their own section with inline `Saved`
 
 ## Routes
@@ -58,7 +58,7 @@ ADMIN_PASSWORD=yourpass node server.js
 | `/admin` | Login page; `POST /admin/login` sets the signed role cookie + `snapshotBlobs()`, `POST /admin/logout` clears it |
 | `/admin/drinks`, `/admin/djs`, `/admin/art` | CRUD — list, add (`POST`), edit (`GET /edit/:id`), cancel (`GET /cancel/:id`), delete (`DELETE /:id`) |
 | `/admin/djs/bulk` | Bulk DJ import from a text list (`POST`) |
-| `/admin/site` | Hero image, tagline, hours, homepage content, backups list (htmx sub-routes `/remove-hero`, `/texts`, `/texts/footer`, `/home`) |
+| `/admin/site` | Hero image, tagline, hours, homepage content, art page description, backups list (htmx sub-routes `/remove-hero`, `/texts`, `/texts/footer`, `/texts/art`, `/home`) |
 | `/admin/backups` | List / `GET /:ts/download` / `POST /:ts/restore` data snapshots |
 | `/admin/artists` | Artists CRUD sub-routes (`POST`, `/edit/:id`, `/cancel/:id`, `DELETE /:id`) — no standalone page, lives on `/admin/art` |
 
@@ -104,10 +104,9 @@ ADMIN_PASSWORD=yourpass node server.js
 - `consistency: "strong"` is not supported in Lambda-based function blobs (throws `BlobsConsistencyError`)
 - Eventual consistency window: up to 60s. Post-save responses must use in-memory data, never re-read from blobs
 - `app.listen()` guarded with `require.main === module` so the serverless wrapper doesn't bind a port
-- Don't commit `site.json` changes — inline backup/restore in tests that modify it
 
 ## Tests
-- Node built-in test runner: `npm test` — 95 tests across 15 suites
+- Node built-in test runner: `npm test` — 108 tests across 17 suites
 - `findRowId(html, prefix, name)` helper — finds an item's DOM id by scanning for the row id attribute before the name text
 - Inline backup/restore pattern: read file before POST, `fs.writeFileSync` after assertions — prevents test artifacts
 - Top-level `after` hook restores all data files as safety net

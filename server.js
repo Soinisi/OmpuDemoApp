@@ -82,6 +82,23 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+// Admin-managed text: escape everything, render [Label](http(s)://… or /path) as safe links.
+// Unsafe schemes and malformed links stay escaped plain text.
+const SAFE_LINK = /\[([^\]]+)\]\(((?:https?:\/\/[^\s)]+|\/(?![/\\])[^\s)]*))\)/gi;
+
+function safeRichText(text) {
+  const raw = text == null ? "" : String(text);
+  let html = "";
+  let last = 0;
+  for (const m of raw.matchAll(SAFE_LINK)) {
+    html += escapeHtml(raw.slice(last, m.index));
+    html += `<a href="${escapeHtml(m[2])}" target="_blank" rel="noopener noreferrer">${escapeHtml(m[1])}</a>`;
+    last = m.index + m[0].length;
+  }
+  html += escapeHtml(raw.slice(last));
+  return html.replace(/\n/g, "<br>");
+}
+
 function parsePrice(val) {
   if (!val && val !== 0) return null;
   const num = parseFloat(String(val).replace(",", "."));
@@ -112,7 +129,7 @@ function renderHomeContent(content) {
     if (line.startsWith("## ")) {
       if (inSection) html += '</section>\n';
       html += '<section class="section reveal">\n';
-      html += `  <h2 class="section-title">${escapeHtml(line.slice(3).trim())}</h2>\n`;
+      html += `  <h2 class="section-title">${safeRichText(line.slice(3).trim())}</h2>\n`;
       inSection = true;
       i++;
       continue;
@@ -137,13 +154,13 @@ function renderHomeContent(content) {
 }
 
 function renderParagraph(text) {
-  const linkMatch = text.match(/^\[(.+)\]\((.+)\)$/);
+  const linkMatch = text.match(/^\[([^\]]+)\]\(((?:https?:\/\/[^\s)]+|\/(?![/\\])[^\s)]*))\)$/i);
   if (linkMatch) {
     const label = linkMatch[1];
     const href = linkMatch[2];
-    return `  <p style="margin-top:1.5rem">\n    <a href="${escapeHtml(href)}" class="nav-link" style="font-size:0.85rem">${escapeHtml(label)}</a>\n  </p>\n`;
+    return `  <p style="margin-top:1.5rem">\n    <a href="${escapeHtml(href)}" class="nav-link" style="font-size:0.85rem" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>\n  </p>\n`;
   }
-  return `  <p class="section-text">${text}</p>\n`;
+  return `  <p class="section-text">${safeRichText(text)}</p>\n`;
 }
 
 const STRINGS = {
@@ -469,7 +486,7 @@ function layout(title, body, opts = {}) {
   const footerHours = opts.footerHours || "";
   const footerAddress = opts.footerAddress || "";
   const footerRule = opts.footerRule || "";
-  const footerParts = [footerHours, footerAddress, footerRule].filter(Boolean);
+  const footerParts = [footerHours, footerAddress, footerRule].filter(Boolean).map(safeRichText);
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -508,9 +525,18 @@ ${indent(body, 4)}
 
 function indent(str, n) {
   const pad = " ".repeat(n);
+  let inTextarea = false;
   return str
     .split("\n")
-    .map((line) => (line ? pad + line : line))
+    .map((line) => {
+      // Never pad inside <textarea> content — the padding would become part of the edited value.
+      if (inTextarea) {
+        if (line.includes("</textarea>")) inTextarea = false;
+        return line;
+      }
+      if (line.includes("<textarea") && !line.includes("</textarea>")) inTextarea = true;
+      return line ? pad + line : line;
+    })
     .join("\n");
 }
 
@@ -553,9 +579,9 @@ app.get("/", asyncHandler(async (req, res) => {
 <div class="hero">
   ${site.hero_image ? `<div class="hero-bg"><img src="/images/${site.hero_image}" class="hero-bg-img"></div>` : ""}
   <img src="/logo.svg" alt="ompu" class="hero-logo">
-  <p class="hero-tagline">${escapeHtml(tagline)}</p>
+  <p class="hero-tagline">${safeRichText(tagline)}</p>
   <div class="hero-hours">
-    ${hoursLines.map(escapeHtml).join('<span class="hero-dot"></span>')}
+    ${hoursLines.map(safeRichText).join('<span class="hero-dot"></span>')}
   </div>
 </div>
 
@@ -593,7 +619,7 @@ app.get("/drinks", asyncHandler(async (req, res) => {
       `
 <div class="page-header">
   <h1 class="page-title">${tr("drinks.title")}</h1>
-  <p class="page-subtitle">${siteText(site, "drinks_subtitle", lang)}</p>
+  <p class="page-subtitle">${safeRichText(siteText(site, "drinks_subtitle", lang))}</p>
 </div>
 <div class="tabs" role="tablist">
   ${visible
@@ -638,9 +664,9 @@ function drinkCard(d, lang) {
   return `
 <div class="drink-item reveal">
   ${d.image ? `<img src="/images/${d.image}" class="drink-photo">` : ""}
-  <h3 class="drink-name">${localizedText(d, "name", lang)}</h3>
+  <h3 class="drink-name">${safeRichText(localizedText(d, "name", lang))}</h3>
   ${d.price != null ? `<span class="drink-price" data-price="${d.price}">€${formatPrice(d.price)}</span>` : ""}
-  <p class="drink-desc">${localizedText(d, "description", lang)}</p>
+  <p class="drink-desc">${safeRichText(localizedText(d, "description", lang))}</p>
 </div>`;
 }
 
@@ -664,7 +690,7 @@ app.get("/djs", asyncHandler(async (req, res) => {
       `
 <div class="page-header">
   <h1 class="page-title">${tr("djs.heading")}</h1>
-  <p class="page-subtitle">${siteText(site, "djs_subtitle", lang)}</p>
+  <p class="page-subtitle">${safeRichText(siteText(site, "djs_subtitle", lang))}</p>
 </div>
 <section class="section">
   <h2 class="section-title">${tr("djs.upcoming")}</h2>
@@ -700,13 +726,13 @@ function djRow(d, lang) {
 <div class="dj-item reveal">
   <div class="dj-date">${d.image ? `<img src="/images/${d.image}" class="dj-photo">` : ""}
     <span class="dj-day">${day}</span>
-    <span class="dj-time">${d.time || ""}</span>
+    <span class="dj-time">${safeRichText(d.time)}</span>
   </div>
   <div class="dj-info">
-    <h3 class="dj-name">${localizedText(d, "name", lang)}</h3>
-    <span class="tag">${localizedText(d, "genre", lang)}</span>
+    <h3 class="dj-name">${safeRichText(localizedText(d, "name", lang))}</h3>
+    <span class="tag">${safeRichText(localizedText(d, "genre", lang))}</span>
   </div>
-  <p class="dj-bio">${localizedText(d, "bio", lang)}</p>
+  <p class="dj-bio">${safeRichText(localizedText(d, "bio", lang))}</p>
 </div>`;
 }
 
@@ -716,14 +742,19 @@ app.get("/art", asyncHandler(async (req, res) => {
   const artworks = await loadArtworks();
   const artists = await loadArtists();
   const site = await loadSite();
+  const artDescription = siteText(site, "art_description", lang);
   res.send(
     layout(
       tr("art.title"),
       `
 <div class="page-header">
   <h1 class="page-title">${tr("art.title")}</h1>
-  <p class="page-subtitle">${siteText(site, "art_subtitle", lang)}</p>
+  <p class="page-subtitle">${safeRichText(siteText(site, "art_subtitle", lang))}</p>
 </div>
+${artDescription.trim() ? `
+<section class="section reveal art-description">
+  ${artDescription.split(/\n\s*\n/).filter((p) => p.trim()).map((p) => `<p class="section-text">${safeRichText(p.trim())}</p>`).join("\n  ")}
+</section>` : ""}
 ${artists.length ? artistsSection(artists, lang) : ""}
 <section class="section reveal">
   <h2 class="section-title">${tr("art.artworks")}</h2>
@@ -753,8 +784,8 @@ function artistCard(a, lang) {
   return `
 <div class="artist-item reveal">
   ${a.image ? `<img src="/images/${a.image}" class="artist-photo" loading="lazy">` : ""}
-  <h3 class="artist-name">${localizedText(a, "name", lang)}</h3>
-  <p class="artist-bio">${localizedText(a, "bio", lang)}</p>
+  <h3 class="artist-name">${safeRichText(localizedText(a, "name", lang))}</h3>
+  <p class="artist-bio">${safeRichText(localizedText(a, "bio", lang))}</p>
 </div>`;
 }
 
@@ -762,8 +793,8 @@ function artworkCard(a, lang) {
   return `
 <div class="artwork-item reveal">
   ${a.image ? `<img src="/images/${a.image}" class="artwork-photo" loading="lazy">` : ""}
-  <h3 class="artwork-name">${localizedText(a, "name", lang)}</h3>
-  <p class="artwork-desc">${localizedText(a, "description", lang)}</p>
+  <h3 class="artwork-name">${safeRichText(localizedText(a, "name", lang))}</h3>
+  <p class="artwork-desc">${safeRichText(localizedText(a, "description", lang))}</p>
 </div>`;
 }
 
@@ -838,6 +869,8 @@ function fieldLangPlaceholder(en, fi, lang, fallback) {
 
 let langFieldSeq = 0;
 
+const LINK_HINT = 'Links: <code>[Label](https://example.com)</code> — only http/https URLs and /paths become clickable.';
+
 function textFieldHtml(opts) {
   const name = opts.name;
   const label = opts.label || name;
@@ -852,15 +885,17 @@ function textFieldHtml(opts) {
   const phEn = fieldLangPlaceholder(en, fi, "en", placeholderEn);
   const phFi = fieldLangPlaceholder(en, fi, "fi", placeholderFi);
   const id = "lf-" + name + "-" + (++langFieldSeq);
+  // Keep value attributes on one line so layout indentation cannot leak into the value.
+  const attrValue = (s) => escapeHtml(s).replace(/\r/g, "&#13;").replace(/\n/g, "&#10;");
   const boxAttrs = `id="${id}" class="input lang-box" data-lang-box style="${escapeHtml(style)}"`;
   const visible = multiline
     ? `<textarea ${boxAttrs} rows="${rows}" placeholder="${escapeHtml(phEn)}" aria-label="${escapeHtml(label + " English")}">${escapeHtml(en)}</textarea>`
-    : `<input type="text" ${boxAttrs} value="${escapeHtml(en)}" placeholder="${escapeHtml(phEn)}" aria-label="${escapeHtml(label + " English")}">`;
+    : `<input type="text" ${boxAttrs} value="${attrValue(en)}" placeholder="${escapeHtml(phEn)}" aria-label="${escapeHtml(label + " English")}">`;
   return `
 <div class="lang-field" data-lang-field data-active="en"${required ? " data-required" : ""}
      data-placeholder-en="${escapeHtml(placeholderEn)}" data-placeholder-fi="${escapeHtml(placeholderFi)}">
-  <input type="hidden" name="${escapeHtml(name)}" value="${escapeHtml(en)}" data-lang-hidden="en">
-  <input type="hidden" name="${escapeHtml(name)}_fi" value="${escapeHtml(fi)}" data-lang-hidden="fi">
+  <input type="hidden" name="${escapeHtml(name)}" value="${attrValue(en)}" data-lang-hidden="en">
+  <input type="hidden" name="${escapeHtml(name)}_fi" value="${attrValue(fi)}" data-lang-hidden="fi">
   <div class="lang-field-head">
     <label class="lang-field-label" for="${id}">${escapeHtml(label)}</label>
     <div class="lang-toggle" role="group" aria-label="${escapeHtml(label + " language")}">
@@ -870,6 +905,7 @@ function textFieldHtml(opts) {
   </div>
   ${visible}
   <div class="lang-status" data-lang-status aria-live="polite">${escapeHtml(fieldLangStatus(en, fi))}</div>
+  ${opts.links ? `<p class="muted lang-hint">${LINK_HINT}</p>` : ""}
 </div>`;
 }
 
@@ -992,13 +1028,31 @@ function siteHomeSection(site, saved) {
     This is the main text visitors read on the homepage.<br>
     Lines starting with <code>## </code> become section headings.<br>
     Leave a blank line between paragraphs.<br>
-    Write a link as <code>[Link text](URL)</code>.<br>
+    Write a link as <code>[Link text](https://example.com)</code> — only http/https URLs and /paths become clickable.<br>
     Add or remove as many sections as you like.
   </p>
   <form hx-post="/admin/site/home" hx-target="#site-home" hx-swap="outerHTML">
     <div class="admin-field-stack admin-field-stack-wide">
       ${siteTextFieldsHtml(site, [
         { name: "home_content", label: "Homepage Content", multiline: true, rows: 20, style: "resize:vertical;font-family:monospace;font-size:0.8rem;line-height:1.4" },
+      ])}
+      <div class="admin-form-actions">
+        <button class="btn">Save</button>${savedMarkHtml(saved)}
+      </div>
+    </div>
+  </form>
+</div>`;
+}
+
+function siteArtSection(site, saved) {
+  return `
+<div class="admin-add-form" id="site-art">
+  <h2>Art Page Description</h2>
+  <p class="admin-help">Shown on the Art page above Artists and Artworks — gallery contact info and links. Write a link as <code>[Link text](https://example.com)</code> — only http/https URLs and /paths become clickable. Leave a blank line between paragraphs.</p>
+  <form hx-post="/admin/site/texts/art" hx-target="#site-art" hx-swap="outerHTML">
+    <div class="admin-field-stack admin-field-stack-wide">
+      ${siteTextFieldsHtml(site, [
+        { name: "art_description", label: "Art Description", multiline: true, rows: 6, style: "resize:vertical" },
       ])}
       <div class="admin-form-actions">
         <button class="btn">Save</button>${savedMarkHtml(saved)}
@@ -1038,6 +1092,7 @@ function sitePageBody(site) {
 ${siteHeroImageSection(site, false)}
 ${siteHeroSection(site, false)}
 ${siteHomeSection(site, false)}
+${siteArtSection(site, false)}
 ${siteFooterSection(site, false)}
 <div class="admin-add-form">
   <h2>Backups</h2>
@@ -1093,6 +1148,13 @@ app.post("/admin/site/home", requireRole("master"), asyncHandler(async (req, res
   saveTextField(site, "home_content", req.body);
   await saveSite(site);
   res.send(siteHomeSection(site, true));
+}));
+
+app.post("/admin/site/texts/art", requireRole("master"), asyncHandler(async (req, res) => {
+  const site = await loadSite();
+  saveTextField(site, "art_description", req.body);
+  await saveSite(site);
+  res.send(siteArtSection(site, true));
 }));
 
 // --- Backups ---
@@ -1199,7 +1261,7 @@ app.get("/admin/drinks", requireRole("master"), asyncHandler(async (req, res) =>
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
     ${formTextFieldsHtml([
       { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name", required: true },
-      { name: "description", label: "Description", placeholderEn: "Description", placeholderFi: "Finnish description" },
+      { name: "description", label: "Description", placeholderEn: "Description", placeholderFi: "Finnish description", links: true },
     ])}
     <select name="category" class="input">
           ${categoryDropdown("cocktails")}
@@ -1260,13 +1322,14 @@ function adminDrinkList(drinks) {
 }
 
 function adminDrinkRow(d) {
+  const name = escapeHtml(resolveTextField(d, "name", "en", null));
   return `
 <div class="admin-row" id="drink-${d.id}">
   <div class="admin-row-info">
     ${d.image ? `<img src="/images/${d.image}" class="admin-thumb">` : ""}
-    <span class="admin-row-name">${resolveTextField(d, "name", "en", null)}</span>
-    <span class="tag">${d.category}</span>
-    <span class="muted">${resolveTextField(d, "description", "en", null)}</span>
+    <span class="admin-row-name">${name}</span>
+    <span class="tag">${escapeHtml(d.category)}</span>
+    <span class="muted">${escapeHtml(resolveTextField(d, "description", "en", null))}</span>
     ${d.price != null ? `<span>€${formatPrice(d.price)}</span>` : ""}
   </div>
   <div class="admin-row-actions">
@@ -1278,7 +1341,7 @@ function adminDrinkRow(d) {
       hx-delete="/admin/drinks/${d.id}"
       hx-target="#drink-admin-list"
       hx-swap="innerHTML"
-      hx-confirm="Delete ${resolveTextField(d, "name", "en", null)}?">Delete</button>
+      hx-confirm="Delete ${name}?">Delete</button>
   </div>
 </div>`;
 }
@@ -1295,7 +1358,7 @@ app.get("/admin/drinks/edit/:id", requireRole("master"), asyncHandler(async (req
     <input type="hidden" name="id" value="${d.id}">
     ${formTextFieldsHtml([
       { name: "name", label: "Name", valueEn: editTextField(d, "name", "en", null), valueFi: editTextField(d, "name", "fi", null), required: true },
-      { name: "description", label: "Description", valueEn: editTextField(d, "description", "en", null), valueFi: editTextField(d, "description", "fi", null) },
+      { name: "description", label: "Description", valueEn: editTextField(d, "description", "en", null), valueFi: editTextField(d, "description", "fi", null), links: true },
     ])}
     <select name="category" class="input">
           ${categoryDropdown(d.category)}
@@ -1377,7 +1440,7 @@ app.get("/admin/djs", requireRole("master", "dj"), asyncHandler(async (req, res)
     ${formTextFieldsHtml([
       { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name", required: true },
       { name: "genre", label: "Genre", placeholderEn: "Genre", placeholderFi: "Finnish genre" },
-      { name: "bio", label: "Short bio", placeholderEn: "Short bio", placeholderFi: "Finnish bio" },
+      { name: "bio", label: "Short bio", placeholderEn: "Short bio", placeholderFi: "Finnish bio", links: true },
     ])}
     <input name="date" type="text" placeholder="dd/mm/yyyy" class="input" required>
     <input name="time" type="time" class="input">
@@ -1488,15 +1551,15 @@ function adminDJList(djs) {
 }
 
 function adminDJRow(d) {
-  const name = resolveTextField(d, "name", "en", null);
+  const name = escapeHtml(resolveTextField(d, "name", "en", null));
   return `
 <div class="admin-row" id="dj-${d.id}">
   <div class="admin-row-info">
     ${d.image ? `<img src="/images/${d.image}" class="admin-thumb">` : ""}
     <span class="admin-row-name">${name}</span>
-    <span class="tag">${resolveTextField(d, "genre", "en", null)}</span>
-    <span class="muted">${formatEUDate(d.date)} ${d.time || ""}</span>
-    <span>${resolveTextField(d, "bio", "en", null)}</span>
+    <span class="tag">${escapeHtml(resolveTextField(d, "genre", "en", null))}</span>
+    <span class="muted">${formatEUDate(d.date)} ${escapeHtml(d.time || "")}</span>
+    <span>${escapeHtml(resolveTextField(d, "bio", "en", null))}</span>
   </div>
   <div class="admin-row-actions">
     <button class="btn btn-sm"
@@ -1525,7 +1588,7 @@ app.get("/admin/djs/edit/:id", requireRole("master", "dj"), asyncHandler(async (
     ${formTextFieldsHtml([
       { name: "name", label: "Name", valueEn: editTextField(d, "name", "en", null), valueFi: editTextField(d, "name", "fi", null), required: true },
       { name: "genre", label: "Genre", valueEn: editTextField(d, "genre", "en", null), valueFi: editTextField(d, "genre", "fi", null) },
-      { name: "bio", label: "Short bio", valueEn: editTextField(d, "bio", "en", null), valueFi: editTextField(d, "bio", "fi", null) },
+      { name: "bio", label: "Short bio", valueEn: editTextField(d, "bio", "en", null), valueFi: editTextField(d, "bio", "fi", null), links: true },
     ])}
     <input name="date" type="text" placeholder="dd/mm/yyyy" value="${formatEUDate(d.date)}" class="input" style="width:140px" required>
     <input name="time" type="time" value="${d.time || ""}" class="input" style="width:110px">
@@ -1569,7 +1632,7 @@ app.get("/admin/art", requireRole("master", "art"), asyncHandler(async (req, res
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
     ${formTextFieldsHtml([
       { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name", required: true },
-      { name: "bio", label: "Bio", placeholderEn: "Bio", placeholderFi: "Finnish bio" },
+      { name: "bio", label: "Bio", placeholderEn: "Bio", placeholderFi: "Finnish bio", links: true },
     ])}
     <input type="file" name="image" accept="image/*" class="input">
     <input type="hidden" name="id" value="0">
@@ -1587,7 +1650,7 @@ app.get("/admin/art", requireRole("master", "art"), asyncHandler(async (req, res
         hx-encoding="multipart/form-data" hx-on::after-request="this.reset()">
     ${formTextFieldsHtml([
       { name: "name", label: "Name", placeholderEn: "Name", placeholderFi: "Finnish name", required: true },
-      { name: "description", label: "Description", placeholderEn: "Description", placeholderFi: "Finnish description" },
+      { name: "description", label: "Description", placeholderEn: "Description", placeholderFi: "Finnish description", links: true },
     ])}
     <input type="file" name="image" accept="image/*" class="input">
     <input type="hidden" name="id" value="0">
@@ -1643,13 +1706,13 @@ function adminArtworkList(artworks) {
 }
 
 function adminArtworkRow(a) {
-  const name = resolveTextField(a, "name", "en", null);
+  const name = escapeHtml(resolveTextField(a, "name", "en", null));
   return `
 <div class="admin-row" id="artwork-${a.id}">
   <div class="admin-row-info">
     ${a.image ? `<img src="/images/${a.image}" class="admin-thumb">` : ""}
     <span class="admin-row-name">${name}</span>
-    <span class="muted">${resolveTextField(a, "description", "en", null)}</span>
+    <span class="muted">${escapeHtml(resolveTextField(a, "description", "en", null))}</span>
   </div>
   <div class="admin-row-actions">
     <button class="btn btn-sm"
@@ -1677,7 +1740,7 @@ app.get("/admin/art/edit/:id", requireRole("master", "art"), asyncHandler(async 
     <input type="hidden" name="id" value="${a.id}">
     ${formTextFieldsHtml([
       { name: "name", label: "Name", valueEn: editTextField(a, "name", "en", null), valueFi: editTextField(a, "name", "fi", null), required: true },
-      { name: "description", label: "Description", valueEn: editTextField(a, "description", "en", null), valueFi: editTextField(a, "description", "fi", null) },
+      { name: "description", label: "Description", valueEn: editTextField(a, "description", "en", null), valueFi: editTextField(a, "description", "fi", null), links: true },
     ])}
     <input type="file" name="image" accept="image/*" class="input">
     ${a.image ? `<span class="muted" style="font-size:0.7rem">Current: ${a.image}</span>` : ""}
@@ -1741,13 +1804,13 @@ function adminArtistList(artists) {
 }
 
 function adminArtistRow(a) {
-  const name = resolveTextField(a, "name", "en", null);
+  const name = escapeHtml(resolveTextField(a, "name", "en", null));
   return `
 <div class="admin-row" id="artist-${a.id}">
   <div class="admin-row-info">
     ${a.image ? `<img src="/images/${a.image}" class="admin-thumb">` : ""}
     <span class="admin-row-name">${name}</span>
-    <span class="muted">${resolveTextField(a, "bio", "en", null)}</span>
+    <span class="muted">${escapeHtml(resolveTextField(a, "bio", "en", null))}</span>
   </div>
   <div class="admin-row-actions">
     <button class="btn btn-sm"
@@ -1775,7 +1838,7 @@ app.get("/admin/artists/edit/:id", requireRole("master", "art"), asyncHandler(as
     <input type="hidden" name="id" value="${a.id}">
     ${formTextFieldsHtml([
       { name: "name", label: "Name", valueEn: editTextField(a, "name", "en", null), valueFi: editTextField(a, "name", "fi", null), required: true },
-      { name: "bio", label: "Bio", valueEn: editTextField(a, "bio", "en", null), valueFi: editTextField(a, "bio", "fi", null) },
+      { name: "bio", label: "Bio", valueEn: editTextField(a, "bio", "en", null), valueFi: editTextField(a, "bio", "fi", null), links: true },
     ])}
     <input type="file" name="image" accept="image/*" class="input">
     ${a.image ? `<span class="muted" style="font-size:0.7rem">Current: ${a.image}</span>` : ""}
