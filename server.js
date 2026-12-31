@@ -155,6 +155,9 @@ const STRINGS = {
     "lang.en": "English",
     "lang.fi": "Finnish",
     "home.title": "Home",
+    "location.title": "Location",
+    "location.mapsAria": "Open Siltasaarenkatu 15, Helsinki in Google Maps (opens in a new tab)",
+    "location.mapTitle": "Map showing Siltasaarenkatu 15, Helsinki",
     "drinks.title": "Drinks",
     "drinks.tab.beerCiderOthers": "Beer, Cider &amp; Others",
     "drinks.tab.wine": "Wine",
@@ -184,6 +187,9 @@ const STRINGS = {
     "lang.en": "englanti",
     "lang.fi": "suomi",
     "home.title": "Etusivu",
+    "location.title": "Sijainti",
+    "location.mapsAria": "Avaa Siltasaarenkatu 15, Helsinki Google Mapsissa (uusi välilehti)",
+    "location.mapTitle": "Kartta: Siltasaarenkatu 15, Helsinki",
     "drinks.title": "Juomat",
     "drinks.tab.beerCiderOthers": "Olut, siideri ja muut",
     "drinks.tab.wine": "Viini",
@@ -463,6 +469,25 @@ function langSwitcher(lang, next) {
     </div>`;
 }
 
+const LOCATION_ADDRESS = "Siltasaarenkatu 15, Helsinki";
+const LOCATION_MAPS_URL = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(LOCATION_ADDRESS);
+const LOCATION_EMBED_URL = "https://www.google.com/maps?q=" + encodeURIComponent(LOCATION_ADDRESS) + "&z=15&output=embed";
+
+function locationSection(lang) {
+  const aria = escapeHtml(translate(lang, "location.mapsAria"));
+  return `
+<section class="section location reveal" id="location" aria-labelledby="location-title">
+  <h2 class="section-title" id="location-title">${translate(lang, "location.title")}</h2>
+  <div class="location-card">
+    <p class="location-address">${escapeHtml(LOCATION_ADDRESS)}</p>
+  </div>
+  <div class="location-map">
+    <iframe class="location-map-frame" src="${escapeHtml(LOCATION_EMBED_URL)}" title="${escapeHtml(translate(lang, "location.mapTitle"))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    <a class="location-map-overlay" href="${escapeHtml(LOCATION_MAPS_URL)}" target="_blank" rel="noopener noreferrer" hx-boost="false" aria-label="${aria}"></a>
+  </div>
+</section>`;
+}
+
 function layout(title, body, opts = {}) {
   const lang = opts.lang === "fi" ? "fi" : "en";
   const tr = (key) => translate(lang, key);
@@ -558,8 +583,8 @@ app.get("/", asyncHandler(async (req, res) => {
     ${hoursLines.map(escapeHtml).join('<span class="hero-dot"></span>')}
   </div>
 </div>
-
-${bodyContent}`,
+${bodyContent}
+${locationSection(lang)}`,
       { lang, next: req.originalUrl, footerHours: siteText(site, "footer_hours", lang), footerAddress: siteText(site, "footer_address", lang), footerRule: siteText(site, "footer_rule", lang) }
     )
   );

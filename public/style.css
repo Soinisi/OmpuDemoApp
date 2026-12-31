@@ -579,6 +579,52 @@ a:hover { color: var(--orange-warm); }
 }
 
 /* ==============================
+   Location
+   ============================== */
+
+.location-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: #1A1A1A;
+  border-left: 3px solid var(--orange);
+}
+
+.location-address {
+  font-family: var(--hand);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.location-map { position: relative; margin-top: 1rem; }
+
+.location-map-frame {
+  display: block;
+  width: 100%;
+  height: 280px;
+  border: 1px solid var(--divider);
+  background: #1A1A1A;
+  pointer-events: none;
+}
+
+.location-map-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.location-map-overlay:hover { box-shadow: inset 0 0 0 2px var(--orange); }
+
+.location-map-overlay:focus { outline: 2px solid var(--orange); outline-offset: 3px; }
+
+/* ==============================
    Footer
    ============================== */
 
